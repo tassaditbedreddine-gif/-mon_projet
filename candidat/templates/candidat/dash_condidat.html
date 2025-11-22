@@ -1,0 +1,1383 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Profil Candidat | RecruNet</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            600: '#2563EB',
+                            700: '#1D4ED8'
+                        },
+                        secondary: {
+                            50: '#F8FAFC'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    
+    <style>
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        
+        .info-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .profile-menu {
+            transition: all 0.2s ease;
+            opacity: 0;
+            transform: translateY(10px);
+            visibility: hidden;
+        }
+        
+        .profile-menu.active {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <div class="flex h-screen overflow-hidden">
+       <!-- Sidebar -->
+<div class="sidebar w-64 bg-white shadow-md flex-shrink-0">
+    <div class="p-6 flex flex-col h-full">
+        <a href="#" class="text-primary-600 text-2xl font-bold mb-10">recru<span class="text-gray-800">Net.</span></a>
+        
+        <nav class="flex-1">
+            <ul class="space-y-3">
+                <li>
+                    <a class="flex items-center py-2 px-3 rounded-lg 
+                        {% if request.resolver_match.url_name == 'dashboardc' %} 
+                            bg-primary-50 text-primary-700 font-semibold
+                        {% else %} 
+                            text-gray-600 hover:bg-gray-100 
+                        {% endif %}" 
+                        href="{% url 'candidat:dashboardc' %}">
+                        <i class="fas fa-user mr-3 w-5 text-center"></i>
+                        <span>Mon Profil</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="flex items-center py-2 px-3 rounded-lg 
+                        {% if request.resolver_match.url_name == 'offresc' %} 
+                            bg-primary-50 text-primary-700 font-semibold
+                        {% else %} 
+                            text-gray-600 hover:bg-gray-100 
+                        {% endif %}" 
+                        href="{% url 'candidat:offresc' %}"> 
+                        <i class="fas fa-briefcase mr-3 w-5 text-center"></i>
+                        <span>Offres d'emplois</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="flex items-center py-2 px-3 rounded-lg 
+                        {% if request.resolver_match.url_name == 'mes_candidatures' %} 
+                            bg-primary-50 text-primary-700 font-semibold
+                        {% else %} 
+                            text-gray-600 hover:bg-gray-100 
+                        {% endif %}" 
+                        href="{% url 'candidat:mes_candidatures' %}">
+                        <i class="fas fa-file-alt mr-3 w-5 text-center"></i>
+                        <span>Mes candidatures</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <div class="mt-auto pt-4 border-t border-gray-200">
+            <div class="text-xs text-gray-500">
+                © 2023 RecruNet<br>Tous droits réservés
+            </div>
+        </div>
+    </div>
+</div>
+        <!-- Main Content -->
+           <!-- Main Content -->
+           <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="bg-white shadow-sm z-10">
+                <div class="flex justify-between items-center p-6">
+                    <h1 class="text-2xl font-semibold text-gray-900">
+                        Bonjour, <span class="font-bold">{{ candidat.prenom }} {{ candidat.nom }}</span>
+                    </h1>
+
+                    <!-- Profil Menu -->
+                    <div class="relative">
+                        <button id="profileBtn" class="flex items-center space-x-2 text-gray-700 hover:text-primary-600">
+                            <div class="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center text-primary-600">
+                                <i class="fas fa-user text-lg"></i>
+                            </div>
+                            <span class="font-medium">{{ candidat.prenom }}</span>
+                            <i class="fas fa-chevron-down text-xs transition-transform duration-200"></i>
+                        </button>
+
+                        <div id="profileMenu" class="profile-menu absolute right-0 mt-2 w-64 bg-white shadow-lg rounded-lg overflow-hidden z-50">
+                            <div class="p-4 border-b">
+                                <p class="font-semibold text-gray-900">{{ candidat.prenom }} {{ candidat.nom }}</p>
+                                <p class="text-sm text-gray-500 truncate">{{ candidat.email }}</p>
+                            </div>
+                            <ul>
+                                
+                                <li class="border-b border-gray-100 last:border-b-0">
+                                    <a  href="{% url 'accueil' %}" class="flex items-center p-3 text-red-600 hover:bg-red-50 transition">
+                                        <i class="fas fa-sign-out-alt mr-3 text-red-400 w-5 text-center"></i>
+                                        <span>Se déconnecter</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6 bg-secondary-50">
+                <div class="max-w-7xl mx-auto">
+                    <!-- Profile Header -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-semibold text-gray-900 mb-2">Mon profil</h2>
+                        <p class="text-gray-600">Gérez vos informations personnelles et préférences de recherche</p>
+                    </div>
+
+                    <!-- Messages -->
+                    {% if messages %}
+                    <div class="mb-6">
+                        {% for message in messages %}
+                        <div class="p-4 mb-4 text-sm rounded-lg {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}" role="alert">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Informations Personnelles -->
+                    <div class="info-card bg-white p-8 rounded-2xl shadow-lg border border-gray-100 mb-8">
+                        <div class="flex justify-between items-center mb-8">
+                            <h3 class="text-xl font-bold text-gray-900">Informations personnelles</h3>
+                            <button onclick="toggleEdit()" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white py-2.5 px-5 rounded-xl font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md hover:shadow-lg">
+                                <i class="fas fa-pen text-sm"></i>
+                                <span>Modifier</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Mode Visualisation -->
+                        <div id="viewMode">
+                            <div class="flex items-start gap-8">
+                                <div class="relative group">
+                                    <div class="w-28 h-28 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center overflow-hidden border-4 border-white shadow-lg">
+                                        {% if candidat.photo_profil %}
+                                            <img src="{{ candidat.photo_profil.url }}" alt="Photo de profil" class="w-full h-full object-cover">
+                                        {% else %}
+                                            <img src="https://placehold.co/112x112" alt="Photo de profil" class="w-full h-full object-cover">
+                                        {% endif %}
+                                        <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity rounded-full flex items-center justify-center cursor-pointer" onclick="document.getElementById('photo_profil').click()">
+                                            <i class="fas fa-camera text-white text-xl"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="space-y-4 flex-1">
+                                    <div class="flex items-baseline gap-4">
+                                        <h2 class="text-3xl font-bold text-gray-900">{{ candidat.prenom }} {{ candidat.nom }}</h2>
+                                        {% if candidat.adresse %}
+                                        <span class="text-gray-500 text-sm bg-gray-100 px-3 py-1 rounded-full">
+                                            <i class="fas fa-map-marker-alt mr-1.5"></i>{{ candidat.adresse }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div class="space-y-3">
+                                            <div class="flex items-center gap-3 text-gray-700 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                                                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                                                    <i class="fas fa-phone"></i>
+                                                </div>
+                                                <span class="font-medium">{{ candidat.telephone }}</span>
+                                            </div>
+                                            <div class="flex items-center gap-3 text-gray-700 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                                                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                                                    <i class="fas fa-venus-mars"></i>
+                                                </div>
+                                                <span class="font-medium">{{ candidat.get_sexe_display }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="space-y-3">
+                                            <div class="flex items-center gap-3 text-gray-700 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                                                <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600">
+                                                    <i class="fas fa-envelope"></i>
+                                                </div>
+                                                <span class="font-medium">{{ candidat.email }}</span>
+                                            </div>
+                                            {% if candidat.date_naissance %}
+                                            <div class="flex items-center gap-3 text-gray-700 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                                                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
+                                                    <i class="fas fa-birthday-cake"></i>
+                                                </div>
+                                                <span class="font-medium">{{ candidat.date_naissance }}</span>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mode Édition -->
+                        <div id="editMode" class="hidden animate-fade-in">
+                            <form method="post" action="{% url 'candidat:dashboardc' %}" enctype="multipart/form-data" class="space-y-8">
+                                {% csrf_token %}
+                                <!-- Photo de profil -->
+                                <div class="flex items-center gap-8">
+                                    <div class="relative">
+                                        <div class="w-24 h-24 bg-gradient-to-br from-blue-100 to-purple-100 border-2 border-dashed border-gray-300 overflow-hidden shadow-md">
+                                            {% if candidat.photo_profil %}
+                                                <img id="profileImage" src="{{ candidat.photo_profil.url }}" alt="Photo de profil" class="w-full h-full object-cover">
+                                            {% else %}
+                                                <img id="profileImage" src="https://placehold.co/96x96" alt="Photo de profil" class="w-full h-full object-cover">
+                                            {% endif %}
+                                            <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer" onclick="document.getElementById('photo_profil').click()">
+                                                <div class="text-center p-2">
+                                                    <i class="fas fa-camera text-white text-2xl mb-1"></i>
+                                                    <p class="text-white text-xs font-medium">Changer</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-600 mb-3">Format supporté : JPG, PNG (max. 2MB)</p>
+                                        <input type="file" name="photo_profil" id="photo_profil" accept="image/*" class="hidden" onchange="previewImage(this)">
+                                        <label for="photo_profil" class="text-white bg-gradient-to-r from-blue-500 to-blue-600 text-sm font-medium hover:from-blue-600 hover:to-blue-700 transition-all px-4 py-2 rounded-lg flex items-center gap-2 shadow hover:shadow-md cursor-pointer">
+                                            <i class="fas fa-upload"></i>
+                                            Changer la photo
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <!-- Formulaire -->
+                                <div class="space-y-8">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                        <div class="space-y-2">
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Nom</label>
+                                            <input type="text" name="nom" value="{{ candidat.nom }}" required
+                                                class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all py-3 px-4 border hover:border-gray-400">
+                                        </div>
+                                        <div class="space-y-2">
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Prénom</label>
+                                            <input type="text" name="prenom" value="{{ candidat.prenom }}" required
+                                                class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all py-3 px-4 border hover:border-gray-400">
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                        <div class="space-y-2">
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Sexe</label>
+                                            <div class="mt-1 flex gap-6">
+                                                <label class="flex items-center gap-3 cursor-pointer">
+                                                    <div class="relative">
+                                                        <input type="radio" name="sexe" value="homme" 
+                                                            {% if candidat.sexe == 'homme' %}checked{% endif %}
+                                                            class="sr-only peer">
+                                                        <div class="w-5 h-5 rounded-full border-2 border-gray-300 peer-checked:border-blue-500 flex items-center justify-center transition-all">
+                                                            <div class="w-2.5 h-2.5 rounded-full bg-blue-500 opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                                                        </div>
+                                                    </div>
+                                                    <span class="text-gray-700">Homme</span>
+                                                </label>
+                                                <label class="flex items-center gap-3 cursor-pointer">
+                                                    <div class="relative">
+                                                        <input type="radio" name="sexe" value="femme" 
+                                                            {% if candidat.sexe == 'femme' %}checked{% endif %}
+                                                            class="sr-only peer">
+                                                        <div class="w-5 h-5 rounded-full border-2 border-gray-300 peer-checked:border-blue-500 flex items-center justify-center transition-all">
+                                                            <div class="w-2.5 h-2.5 rounded-full bg-blue-500 opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                                                        </div>
+                                                    </div>
+                                                    <span class="text-gray-700">Femme</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="space-y-2">
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Date de naissance</label>
+                                            <input type="date" name="date_naissance" value="{{ candidat.date_naissance|date:'Y-m-d' }}"
+                                                class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all py-3 px-4 border hover:border-gray-400">
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Adresse</label>
+                                        <input type="text" name="adresse" value="{{ candidat.adresse }}"
+                                            class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all py-3 px-4 border hover:border-gray-400">
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                        <div class="space-y-2">
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                            <input type="email" name="email" value="{{ candidat.email }}" required
+                                                class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all py-3 px-4 border hover:border-gray-400">
+                                        </div>
+                                        <div class="space-y-2">
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
+                                            <input type="tel" name="telephone" value="{{ candidat.telephone }}" required
+                                                class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all py-3 px-4 border hover:border-gray-400">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Actions -->
+                                <div class="pt-8 border-t border-gray-200">
+                                    <div class="flex justify-end gap-4">
+                                        <button type="button" onclick="toggleEdit()" 
+                                            class="px-6 py-3 text-gray-700 bg-white border border-gray-300 rounded-xl font-medium hover:bg-gray-50 transition-all flex items-center gap-2 shadow hover:shadow-md">
+                                            <i class="fas fa-times"></i>
+                                            Annuler
+                                        </button>
+                                        <button type="submit" 
+                                            class="px-6 py-3 text-white bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-lg hover:shadow-xl">
+                                            <i class="fas fa-check"></i>
+                                            Enregistrer les modifications
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Section CV -->
+                    <form id="cvForm" method="POST" enctype="multipart/form-data" action="{% url 'candidat:dashboardc' %}">
+                        {% csrf_token %}
+                        <div class="info-card bg-white p-8 rounded-2xl shadow-lg border border-gray-100 mb-8">
+                            <div class="flex justify-between items-center mb-8">
+                                <h3 class="text-xl font-bold text-gray-900">Curriculum Vitae</h3>
+                                <div>
+                                    <label class="bg-gradient-to-r from-blue-500 to-blue-600 text-white py-2.5 px-5 rounded-xl font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md hover:shadow-lg cursor-pointer">
+                                        <i class="fas fa-upload text-sm"></i>
+                                        <span>Mettre à jour</span>
+                                        <input type="file" name="cv" accept="application/pdf" class="hidden" onchange="document.getElementById('cvForm').submit()">
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            {% if candidat.cv %}
+                            <div id="cvDisplay" class="flex items-center justify-between p-6 bg-gray-50 rounded-xl border border-gray-200">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-file-pdf text-blue-600 text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900">{{ candidat.cv_filename }}</p>
+                                        <p class="text-sm text-gray-500">
+                                           
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-4">
+                                    <a href="{{ candidat.cv.url }}" target="_blank" class="text-blue-600 hover:text-blue-700 p-2 rounded-lg hover:bg-blue-50">
+                                        <i class="fas fa-eye text-lg"></i>
+                                    </a>
+                                    <button type="button" onclick="deleteCV()" class="text-red-600 hover:text-red-700 p-2 rounded-lg hover:bg-red-50">
+                                        <i class="fas fa-trash text-lg"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="p-6 bg-gray-50 rounded-xl border border-gray-200 text-center text-gray-500">
+                                Aucun CV téléchargé
+                            </div>
+                            {% endif %}
+                        </div>
+                    </form>
+
+                    <!-- Préférences -->
+                  <!-- Préférences de recherche - Section améliorée -->
+<div class="info-card bg-white p-8 rounded-2xl shadow-lg border border-gray-100 mb-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h3 class="text-xl font-bold text-gray-900">Préférences de recherche</h3>
+            <p class="text-sm text-gray-500">Définissez vos critères pour des offres pertinentes</p>
+        </div>
+        <button onclick="toggleEditPreferences()" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white py-2.5 px-5 rounded-xl font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md hover:shadow-lg">
+            <i class="fas fa-pen text-sm"></i>
+            <span>Modifier</span>
+        </button>
+    </div>
+    
+    <!-- Mode Visualisation -->
+    <div id="preferencesViewMode">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+                <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                    <label class="block text-xs font-semibold text-blue-600 mb-1">MÉTIER</label>
+                    <p class="font-medium text-gray-900 text-lg">{{ candidat.metier_prefere|default:"Non spécifié" }}</p>
+                </div>
+                <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                    <label class="block text-xs font-semibold text-blue-600 mb-1">LIEU</label>
+                    <p class="font-medium text-gray-900 text-lg">{{ candidat.lieu_prefere|default:"Non spécifié" }}</p>
+                </div>
+            </div>
+            <div class="space-y-4">
+                <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                    <label class="block text-xs font-semibold text-blue-600 mb-1">NIVEAU DE POSTE</label>
+                    <p class="font-medium text-gray-900 text-lg">{{ candidat.niveau_poste_prefere|default:"Non spécifié" }}</p>
+                </div>
+                <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                    <label class="block text-xs font-semibold text-blue-600 mb-1">TYPE D'ACTIVITÉ</label>
+                    <p class="font-medium text-gray-900 text-lg">
+                        {% if candidat.type_activite_prefere == 'sur-site' %}Sur Site
+                        {% elif candidat.type_activite_prefere == 'hybride' %}Hybride
+                        {% elif candidat.type_activite_prefere == 'a-distance' %}À Distance
+                        {% else %}Non spécifié
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                    <label class="block text-xs font-semibold text-blue-600 mb-1">NIVEAU D'ÉTUDE</label>
+                    <p class="font-medium text-gray-900 text-lg">{{ candidat.niveau_etude_prefere|default:"Non spécifié" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mode Édition -->
+    <div id="preferencesEditMode" class="hidden animate-fade-in">
+        <form method="post" action="{% url 'candidat:update_preferences' %}" class="space-y-6">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-4">
+                    <!-- Métier -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 flex items-center">
+                            <span>Métier</span>
+                            <span class="text-red-500 ml-1">*</span>
+                        </label>
+                        <select name="metier" class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-blue-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all">
+                            <option value="">Sélectionnez un métier</option>
+                            <option value="Vente, Télévente, Assistant" {% if candidat.metier_prefere == 'Vente, Télévente, Assistant' %}selected{% endif %}>Vente, Télévente, Assistant</option>
+                            <option value="Commercial, Service client" {% if candidat.metier_prefere == 'Commercial, Service client' %}selected{% endif %}>Commercial, Service client</option>
+                            <option value="Responsable Commercial" {% if candidat.metier_prefere == 'Responsable Commercial' %}selected{% endif %}>Responsable Commercial</option>
+                            <option value="Création, Design" {% if candidat.metier_prefere == 'Création, Design' %}selected{% endif %}>Création, Design</option>
+                            <option value="Marketing, Communication" {% if candidat.metier_prefere == 'Marketing, Communication' %}selected{% endif %}>Marketing, Communication</option>
+                            <option value="Journalisme, Média, Traduction" {% if candidat.metier_prefere == 'Journalisme, Média, Traduction' %}selected{% endif %}>Journalisme, Média, Traduction</option>
+                            <option value="Informatique, Systèmes d'information" {% if candidat.metier_prefere == "Informatique, Systèmes d'information" %}selected{% endif %}>Informatique, Systèmes d'information</option>
+                            <option value="Réseaux, Télécommunication" {% if candidat.metier_prefere == 'Réseaux, Télécommunication' %}selected{% endif %}>Réseaux, Télécommunication</option>
+                            <option value="Architecture, BTP" {% if candidat.metier_prefere == 'Architecture, BTP' %}selected{% endif %}>Architecture, BTP</option>
+                            <option value="Logistique, Transport" {% if candidat.metier_prefere == 'Logistique, Transport' %}selected{% endif %}>Logistique, Transport</option>
+                            <option value="Production, Industrie" {% if candidat.metier_prefere == 'Production, Industrie' %}selected{% endif %}>Production, Industrie</option>
+                            <option value="Maintenance, Entretien" {% if candidat.metier_prefere == 'Maintenance, Entretien' %}selected{% endif %}>Maintenance, Entretien</option>
+                            <option value="Sécurité" {% if candidat.metier_prefere == 'Sécurité' %}selected{% endif %}>Sécurité</option>
+                            <option value="Santé, Médical, Pharmacie" {% if candidat.metier_prefere == 'Santé, Médical, Pharmacie' %}selected{% endif %}>Santé, Médical, Pharmacie</option>
+                            <option value="Agriculture" {% if candidat.metier_prefere == 'Agriculture' %}selected{% endif %}>Agriculture</option>
+                            <option value="Tourisme, Restauration" {% if candidat.metier_prefere == 'Tourisme, Restauration' %}selected{% endif %}>Tourisme, Restauration</option>
+                            <option value="Administration" {% if candidat.metier_prefere == 'Administration' %}selected{% endif %}>Administration</option>
+                            <option value="Assistant, Secrétariat" {% if candidat.metier_prefere == 'Assistant, Secrétariat' %}selected{% endif %}>Assistant, Secrétariat</option>
+                            <option value="Comptabilité, Finance" {% if candidat.metier_prefere == 'Comptabilité, Finance' %}selected{% endif %}>Comptabilité, Finance</option>
+                            <option value="Banque, Assurances" {% if candidat.metier_prefere == 'Banque, Assurances' %}selected{% endif %}>Banque, Assurances</option>
+                            <option value="Juridique, Fiscal" {% if candidat.metier_prefere == 'Juridique, Fiscal' %}selected{% endif %}>Juridique, Fiscal</option>
+                            <option value="Éducation, Enseignement" {% if candidat.metier_prefere == 'Éducation, Enseignement' %}selected{% endif %}>Éducation, Enseignement</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Lieu -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 flex items-center">
+                            <span>Lieu</span>
+                            <span class="text-red-500 ml-1">*</span>
+                        </label>
+                        <select name="lieu" class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-blue-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all">
+                            <option value="">Sélectionnez une wilaya</option>
+                            <option value="Adrar" {% if candidat.lieu_prefere == 'Adrar' %}selected{% endif %}>Adrar</option>
+                            <option value="Alger" {% if candidat.lieu_prefere == 'Alger' %}selected{% endif %}>Alger</option>
+                            <option value="Annaba" {% if candidat.lieu_prefere == 'Annaba' %}selected{% endif %}>Annaba</option>
+                            <option value="Batna" {% if candidat.lieu_prefere == 'Batna' %}selected{% endif %}>Batna</option>
+                            <option value="Béjaïa" {% if candidat.lieu_prefere == 'Béjaïa' %}selected{% endif %}>Béjaïa</option>
+                            <option value="Biskra" {% if candidat.lieu_prefere == 'Biskra' %}selected{% endif %}>Biskra</option>
+                            <option value="Blida" {% if candidat.lieu_prefere == 'Blida' %}selected{% endif %}>Blida</option>
+                            <option value="Bouira" {% if candidat.lieu_prefere == 'Bouira' %}selected{% endif %}>Bouira</option>
+                            <option value="Chlef" {% if candidat.lieu_prefere == 'Chlef' %}selected{% endif %}>Chlef</option>
+                            <option value="Constantine" {% if candidat.lieu_prefere == 'Constantine' %}selected{% endif %}>Constantine</option>
+                            <option value="Laghouat" {% if candidat.lieu_prefere == 'Laghouat' %}selected{% endif %}>Laghouat</option>
+                            <option value="Oran" {% if candidat.lieu_prefere == 'Oran' %}selected{% endif %}>Oran</option>
+                            <option value="Oum El Bouaghi" {% if candidat.lieu_prefere == 'Oum El Bouaghi' %}selected{% endif %}>Oum El Bouaghi</option>
+                            <option value="Tamanrasset" {% if candidat.lieu_prefere == 'Tamanrasset' %}selected{% endif %}>Tamanrasset</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="space-y-4">
+                    <!-- Niveau de poste -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 flex items-center">
+                            <span>Niveau de poste</span>
+                            <span class="text-red-500 ml-1">*</span>
+                        </label>
+                        <select name="niveau_poste" class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-blue-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all">
+                            <option value="">Sélectionnez un niveau</option>
+                            <option value="Débutant/Junior" {% if candidat.niveau_poste_prefere == 'Débutant/Junior' %}selected{% endif %}>Débutant/Junior</option>
+                            <option value="Responsable d'équipe" {% if candidat.niveau_poste_prefere == "Responsable d'équipe" %}selected{% endif %}>Responsable d'équipe</option>
+                            <option value="Cadre dirigeant" {% if candidat.niveau_poste_prefere == 'Cadre dirigeant' %}selected{% endif %}>Cadre dirigeant</option>
+                            <option value="Stagiaire/Étudiant" {% if candidat.niveau_poste_prefere == 'Stagiaire/Étudiant' %}selected{% endif %}>Stagiaire/Étudiant</option>
+                            <option value="Manager" {% if candidat.niveau_poste_prefere == 'Manager' %}selected{% endif %}>Manager</option>
+                            <option value="Expérimenté" {% if candidat.niveau_poste_prefere == 'Expérimenté' %}selected{% endif %}>Expérimenté</option>
+                            <option value="Consultant" {% if candidat.niveau_poste_prefere == 'Consultant' %}selected{% endif %}>Consultant</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Type d'activité -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 flex items-center">
+                            <span>Type d'activité</span>
+                            <span class="text-red-500 ml-1">*</span>
+                        </label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="selectWorkTypePref('sur-site')"
+                                    class="py-2 px-2 border rounded-lg text-xs font-medium focus:outline-none transition-all {% if candidat.type_activite_prefere == 'sur-site' %}border-blue-600 bg-blue-100 text-blue-700 hover:bg-blue-50{% else %}border-gray-300 bg-white text-gray-700 hover:bg-gray-50{% endif %}">
+                                <i class="fas fa-building text-xs mr-1"></i> Sur Site
+                            </button>
+                            <button type="button" onclick="selectWorkTypePref('hybride')"
+                                    class="py-2 px-2 border rounded-lg text-xs font-medium focus:outline-none transition-all {% if candidat.type_activite_prefere == 'hybride' %}border-blue-600 bg-blue-100 text-blue-700 hover:bg-blue-50{% else %}border-gray-300 bg-white text-gray-700 hover:bg-gray-50{% endif %}">
+                                <i class="fas fa-random text-xs mr-1"></i> Hybride
+                            </button>
+                            <button type="button" onclick="selectWorkTypePref('a-distance')"
+                                    class="py-2 px-2 border rounded-lg text-xs font-medium focus:outline-none transition-all {% if candidat.type_activite_prefere == 'a-distance' %}border-blue-600 bg-blue-100 text-blue-700 hover:bg-blue-50{% else %}border-gray-300 bg-white text-gray-700 hover:bg-gray-50{% endif %}">
+                                <i class="fas fa-laptop-house text-xs mr-1"></i> À Distance
+                            </button>
+                        </div>
+                        <div class="hidden">
+                            <input type="radio" id="pref-sur-site" name="type_activite" value="sur-site" {% if candidat.type_activite_prefere == 'sur-site' %}checked{% endif %}>
+                            <input type="radio" id="pref-hybride" name="type_activite" value="hybride" {% if candidat.type_activite_prefere == 'hybride' %}checked{% endif %}>
+                            <input type="radio" id="pref-a-distance" name="type_activite" value="a-distance" {% if candidat.type_activite_prefere == 'a-distance' %}checked{% endif %}>
+                        </div>
+                    </div>
+                    
+                    <!-- Niveau d'étude -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 flex items-center">
+                            <span>Niveau d'étude</span>
+                            <span class="text-red-500 ml-1">*</span>
+                        </label>
+                        <select name="niveau_etude" class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-blue-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all">
+                            <option value="">Sélectionnez un niveau</option>
+                            <option value="Niveau secondaire" {% if candidat.niveau_etude_prefere == 'Niveau secondaire' %}selected{% endif %}>Niveau secondaire</option>
+                            <option value="Niveau terminal" {% if candidat.niveau_etude_prefere == 'Niveau terminal' %}selected{% endif %}>Niveau terminal</option>
+                            <option value="Licence (Bac+3)" {% if candidat.niveau_etude_prefere == 'Licence (Bac+3)' %}selected{% endif %}>Licence (Bac+3)</option>
+                            <option value="Master 1 (Bac+4)" {% if candidat.niveau_etude_prefere == 'Master 1 (Bac+4)' %}selected{% endif %}>Master 1 (Bac+4)</option>
+                            <option value="Master 2 (Bac+5)" {% if candidat.niveau_etude_prefere == 'Master 2 (Bac+5)' %}selected{% endif %}>Master 2 (Bac+5)</option>
+                            <option value="Doctorat (Bac+6+)" {% if candidat.niveau_etude_prefere == 'Doctorat (Bac+6+)' %}selected{% endif %}>Doctorat (Bac+6+)</option>
+                            <option value="Non diplômé" {% if candidat.niveau_etude_prefere == 'Non diplômé' %}selected{% endif %}>Non diplômé</option>
+                            <option value="Universitaire sans diplôme" {% if candidat.niveau_etude_prefere == 'Universitaire sans diplôme' %}selected{% endif %}>Universitaire sans diplôme</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="pt-6 border-t border-gray-200">
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="toggleEditPreferences()" 
+                            class="px-5 py-2.5 text-gray-700 bg-white border border-gray-300 rounded-lg font-medium hover:bg-gray-50 transition-all flex items-center gap-2 shadow-sm hover:shadow-md">
+                        <i class="fas fa-times"></i>
+                        Annuler
+                    </button>
+                    <button type="submit" 
+                            class="px-5 py-2.5 text-white bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md hover:shadow-lg">
+                        <i class="fas fa-check"></i>
+                        Enregistrer les préférences
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div><!-- Expériences professionnelles -->
+<div class="info-card bg-white p-8 rounded-2xl shadow-lg border border-gray-100">
+    <div class="flex justify-between items-center mb-8">
+        <h3 class="text-xl font-bold text-gray-900">Expériences professionnelles</h3>
+        <button onclick="toggleExperienceForm()" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white py-2.5 px-5 rounded-xl font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md hover:shadow-lg">
+            <i class="fas fa-plus text-sm"></i>
+            <span>Ajouter</span>
+        </button>
+    </div>
+    
+    <!-- Mode Visualisation -->
+    <div id="experiencesViewMode">
+        <div class="space-y-6">
+            {% if candidat.experiences.all %}
+                {% for experience in candidat.experiences.all %}
+                    <div id="experience-{{ experience.id }}" 
+                         class="p-6 bg-gray-50 rounded-xl border border-gray-200 hover:border-blue-200 transition-colors"
+                         data-experience='{
+                             "id": "{{ experience.id }}",
+                             "poste": "{{ experience.poste|escapejs }}",
+                             "entreprise": "{{ experience.entreprise|escapejs }}",
+                             "lieu": "{{ experience.lieu|default:""|escapejs }}",
+                             "date_debut": "{{ experience.date_debut|date:'Y-m-d' }}",
+                             "date_fin": "{% if experience.date_fin %}{{ experience.date_fin|date:'Y-m-d' }}{% endif %}",
+                             "en_cours": {% if experience.en_cours %}true{% else %}false{% endif %},
+                             "description": "{{ experience.description|default:""|escapejs }}"
+                         }'>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-lg text-gray-900">{{ experience.poste }}</h4>
+                                <p class="text-gray-700">{{ experience.entreprise }}</p>
+                                <p class="text-sm text-gray-500 mt-1">
+                                    {{ experience.date_debut|date:"M Y" }} - 
+                                    {% if experience.en_cours %}
+                                        Présent
+                                    {% else %}
+                                        {{ experience.date_fin|date:"M Y"|default:"Non spécifié" }}
+                                    {% endif %}
+                                    {% if experience.lieu %} • {{ experience.lieu }}{% endif %}
+                                </p>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button    onclick="editExperience('{{ experience.id }}')" class="text-blue-600 hover:text-blue-700 p-2 rounded-lg hover:bg-blue-50">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <form method="post" action="{% url 'candidat:dashboardc' %}" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="delete_experience" value="{{ experience.id }}">
+                                    <button type="submit" class="text-red-600 hover:text-red-700 p-2 rounded-lg hover:bg-red-50" onclick="return confirm('Supprimer cette expérience ?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% if experience.description %}
+                            <div class="mt-4">
+                                <p class="text-gray-700">{{ experience.description|linebreaks }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="p-6 bg-gray-50 rounded-xl border border-gray-200">
+                    <p class="text-center text-gray-600">Aucune expérience enregistrée</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Mode Édition/Ajout -->
+    <div id="experienceFormMode" class="hidden animate-fade-in mt-8">
+        <form id="experienceForm" method="post" action="{% url 'candidat:dashboardc' %}" class="space-y-6">
+            {% csrf_token %}
+            <input type="hidden" name="experience_id" id="experience_id" value="">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Poste occupé *</label>
+                    <input type="text" name="poste" id="poste" required
+                           class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Entreprise *</label>
+                    <input type="text" name="entreprise" id="entreprise" required
+                           class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Date de début *</label>
+                    <input type="date" name="date_debut" id="date_debut" required
+                           class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Date de fin</label>
+                    <input type="date" name="date_fin" id="date_fin"
+                           class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                    <div class="mt-2 flex items-center">
+                        <input type="checkbox" name="en_cours" id="en_cours" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                        <label for="en_cours" class="ml-2 text-sm text-gray-700">J'y travaille actuellement</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Lieu</label>
+                <input type="text" name="lieu" id="lieu"
+                       class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea name="description" id="description" rows="3"
+                          class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
+            </div>
+            
+            <div class="pt-6 border-t border-gray-200">
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="toggleExperienceForm()" 
+                            class="px-5 py-2.5 text-gray-700 bg-white border border-gray-300 rounded-lg font-medium hover:bg-gray-50 transition-all flex items-center gap-2 shadow-sm hover:shadow-md">
+                        <i class="fas fa-times"></i>
+                        Annuler
+                    </button>
+                    <button type="submit" 
+                            class="px-5 py-2.5 text-white bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md hover:shadow-lg">
+                        <i class="fas fa-check"></i>
+                        Enregistrer
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Section Formations Académiques -->
+<div class="info-card bg-white p-8 rounded-2xl shadow-lg border border-gray-100 mt-8">
+    <div class="flex justify-between items-center mb-8">
+        <h3 class="text-xl font-bold text-gray-900">Formations académiques</h3>
+        <button onclick="toggleFormationForm()" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white py-2.5 px-5 rounded-xl font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md hover:shadow-lg">
+            <i class="fas fa-plus text-sm"></i>
+            <span>Ajouter</span>
+        </button>
+    </div>
+    
+    <!-- Mode Visualisation -->
+    <div id="formationsViewMode">
+        <div class="space-y-6">
+            {% if formations %}
+                {% for formation in formations %}
+                    <div id="formation-{{ formation.id }}" 
+                         class="p-6 bg-gray-50 rounded-xl border border-gray-200 hover:border-blue-200 transition-colors"
+                         data-formation='{
+                             "id": "{{ formation.id }}",
+                             "diplome": "{{ formation.diplome|escapejs }}",
+                             "etablissement": "{{ formation.etablissement|escapejs }}",
+                             "domaine_etude": "{{ formation.domaine_etude|default:""|escapejs }}",
+                             "date_debut": "{{ formation.date_debut|date:'Y-m-d' }}",
+                             "date_fin": "{% if formation.date_fin %}{{ formation.date_fin|date:'Y-m-d' }}{% endif %}",
+                             "en_cours": {% if formation.en_cours %}true{% else %}false{% endif %},
+                             "description": "{{ formation.description|default:""|escapejs }}"
+                         }'>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-lg text-gray-900">{{ formation.diplome }}</h4>
+                                <p class="text-gray-700">{{ formation.etablissement }}</p>
+                                <p class="text-sm text-gray-500 mt-1">
+                                    {{ formation.date_debut|date:"M Y" }} - 
+                                    {% if formation.en_cours %}
+                                        En cours
+                                    {% else %}
+                                        {{ formation.date_fin|date:"M Y"|default:"Non spécifié" }}
+                                    {% endif %}
+                                    {% if formation.domaine_etude %} • {{ formation.domaine_etude }}{% endif %}
+                                </p>
+                                {% if formation.description %}
+                                    <div class="mt-4">
+                                        <p class="text-gray-700">{{ formation.description|linebreaks }}</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex space-x-2">
+                                <button onclick="editFormation('{{ formation.id }}')" class="text-blue-600 hover:text-blue-700 p-2 rounded-lg hover:bg-blue-50">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <form method="post" action="{% url 'candidat:dashboardc' %}" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="delete_formation" value="{{ formation.id }}">
+                                    <button type="submit" class="text-red-600 hover:text-red-700 p-2 rounded-lg hover:bg-red-50" onclick="return confirm('Supprimer cette formation ?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="p-6 bg-gray-50 rounded-xl border border-gray-200">
+                    <p class="text-center text-gray-600">Aucune formation enregistrée</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Mode Édition/Ajout -->
+    <div id="formationFormMode" class="hidden animate-fade-in mt-8">
+        <form id="formationForm" method="post" action="{% url 'candidat:dashboardc' %}" class="space-y-6">
+            {% csrf_token %}
+            <input type="hidden" name="formation_id" id="formation_id" value="">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Diplôme *</label>
+                    <input type="text" name="diplome" id="diplome" required
+                           class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Établissement *</label>
+                    <input type="text" name="etablissement" id="etablissement" required
+                           class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Domaine d'étude</label>
+                    <input type="text" name="domaine_etude" id="domaine_etude"
+                           class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Date de début *</label>
+                    <input type="date" name="date_debut" id="date_debut_formation" required
+                           class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Date de fin</label>
+                    <input type="date" name="date_fin" id="date_fin_formation"
+                           class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                    <div class="mt-2 flex items-center">
+                        <input type="checkbox" name="en_cours" id="en_cours_formation" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                        <label for="en_cours_formation" class="ml-2 text-sm text-gray-700">En cours</label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                    <textarea name="description" id="description_formation" rows="3"
+                              class="w-full rounded-xl border-gray-300 py-3 px-4 border hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
+                </div>
+            </div>
+
+            <div class="pt-6 border-t border-gray-200">
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="toggleFormationForm()" 
+                            class="px-5 py-2.5 text-gray-700 bg-white border border-gray-300 rounded-lg font-medium hover:bg-gray-50 transition-all flex items-center gap-2 shadow-sm hover:shadow-md">
+                        <i class="fas fa-times"></i>
+                        Annuler
+                    </button>
+                    <button type="submit" 
+                            class="px-5 py-2.5 text-white bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md hover:shadow-lg">
+                        <i class="fas fa-check"></i>
+                        Enregistrer
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Section Compétences Techniques (séparée) -->
+<div class="info-card bg-white p-8 rounded-2xl shadow-lg border border-gray-100 mt-8">
+    <div class="flex justify-between items-center mb-8">
+        <h3 class="text-xl font-bold text-gray-900">Compétences Techniques</h3>
+        <button onclick="toggleSkillForm()" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white py-2.5 px-5 rounded-xl font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md hover:shadow-lg">
+            <i class="fas fa-plus text-sm"></i>
+            <span>Ajouter</span>
+        </button>
+    </div>
+
+    <!-- Liste -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for competence in candidat.competences.all %}
+        <div class="p-5 bg-gray-50 rounded-xl flex justify-between items-center border border-gray-200">
+            <div class="w-full">
+                <div class="flex justify-between items-start w-full">
+                    <div>
+                        <h4 class="font-semibold text-gray-800">{{ competence.nom }}</h4>
+                        <span class="text-sm text-gray-500">{{ competence.get_categorie_display }}</span>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button onclick="editSkill('{{ competence.id }}')" class="text-blue-600 hover:text-blue-700 p-2 rounded-lg hover:bg-blue-50">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="delete_competence" value="{{ competence.id }}">
+                            <button type="submit" class="text-red-600 hover:text-red-700 p-2 rounded-lg hover:bg-red-50">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="mt-3 text-yellow-400 text-sm">{{ competence.get_niveau_etoiles }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Formulaire -->
+    <div id="skillForm" class="hidden mt-8 p-6 bg-gray-50 rounded-xl border border-gray-200">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            <input type="hidden" name="competence_id" id="competence_id">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Nom *</label>
+                    <input type="text" name="nom_competence" required 
+                           class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Catégorie *</label>
+                    <select name="categorie" 
+                            class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        {% for cat in categorie_choices %}
+                        <option value="{{ cat.0 }}">{{ cat.1 }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Niveau *</label>
+                    <select name="niveau" 
+                            class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="1">1 - Débutant</option>
+                        <option value="2">2 - Intermédiaire</option>
+                        <option value="3" selected>3 - Avancé</option>
+                        <option value="4">4 - Expert</option>
+                        <option value="5">5 - Maîtrise</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-4 pt-4">
+                <button type="button" onclick="toggleSkillForm()" 
+                        class="px-6 py-2.5 text-gray-600 hover:text-gray-800 font-medium rounded-lg hover:bg-gray-100 transition-colors">
+                    Annuler
+                </button>
+                <button type="submit" name="nouvelle_competence" 
+                        class="px-6 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm">
+                    Enregistrer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Section Langues -->
+<div class="info-card bg-white p-8 rounded-2xl shadow-lg border border-gray-100 mt-8">
+    <div class="flex justify-between items-center mb-8">
+        <h3 class="text-xl font-bold text-gray-900">Langues</h3>
+        <button onclick="toggleLangueForm()" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white py-2.5 px-5 rounded-xl font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md hover:shadow-lg">
+            <i class="fas fa-plus text-sm"></i>
+            <span>Ajouter</span>
+        </button>
+    </div>
+
+    <!-- Liste des Langues -->
+    <div id="languesViewMode">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for langue in langues %}
+            <div class="p-5 bg-gray-50 rounded-xl flex justify-between items-center border border-gray-200">
+                <div class="w-full">
+                    <div class="flex justify-between items-start w-full">
+                        <div>
+                            <h4 class="font-semibold text-gray-800">{{ langue.nom }}</h4>
+                            <span class="text-sm text-gray-500">{{ langue.get_niveau_display }}</span>
+                        </div>
+                        <div class="flex space-x-3">
+                            <button onclick="editLangue('{{ langue.id }}')" class="text-blue-600 hover:text-blue-700 p-2 rounded-lg hover:bg-blue-50">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <form method="post" action="{% url 'candidat:dashboardc' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="delete_langue" value="{{ langue.id }}">
+                                <button type="submit" class="text-red-600 hover:text-red-700 p-2 rounded-lg hover:bg-red-50" onclick="return confirm('Supprimer cette langue ?')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-2 p-5 bg-gray-50 rounded-xl text-center text-gray-500 border border-gray-200">
+                Aucune langue enregistrée
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Formulaire Langue -->
+    <div id="langueFormMode" class="hidden mt-8 p-6 bg-gray-50 rounded-xl border border-gray-200">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            <input type="hidden" name="langue_id" id="langue_id">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Langue *</label>
+                    <input type="text" name="nom_langue" id="nom_langue" required 
+                           class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Niveau *</label>
+                    <select name="niveau_langue" id="niveau_langue" 
+                            class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="debutant">Débutant</option>
+                        <option value="intermediaire" selected>Intermédiaire</option>
+                        <option value="courant">Courant</option>
+                        <option value="bilingue">Bilingue</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-4 pt-4">
+                <button type="button" onclick="toggleLangueForm()" 
+                        class="px-6 py-2.5 text-gray-600 hover:text-gray-800 font-medium rounded-lg hover:bg-gray-100 transition-colors">
+                    Annuler
+                </button>
+                <button type="submit" name="nouvelle_langue" 
+                        class="px-6 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm">
+                    Enregistrer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+
+        // Fonctions pour les Langues
+function toggleLangueForm() {
+    const form = document.getElementById('langueFormMode');
+    form.classList.toggle('hidden');
+    document.getElementById('langue_id').value = '';
+    document.getElementById('nom_langue').value = '';
+    document.getElementById('niveau_langue').value = 'intermediaire';
+}
+
+function editLangue(id) {
+    fetch(`/api/langues/${id}/`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('langue_id').value = data.id;
+            document.getElementById('nom_langue').value = data.nom;
+            document.getElementById('niveau_langue').value = data.niveau;
+            toggleLangueForm();
+        });
+}
+
+// Fonctions pour les Compétences (déjà présentes mais vérifiez qu'elles sont bien là)
+function toggleSkillForm() {
+    const form = document.getElementById('skillForm');
+    form.classList.toggle('hidden');
+    document.getElementById('competence_id').value = '';
+    document.querySelector('[name="nom_competence"]').value = '';
+    document.querySelector('[name="categorie"]').value = 'autre';
+    document.querySelector('[name="niveau"]').value = '3';
+}
+
+function editSkill(id) {
+    fetch(`/api/competences/${id}/`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('competence_id').value = data.id;
+            document.querySelector('[name="nom_competence"]').value = data.nom;
+            document.querySelector('[name="categorie"]').value = data.categorie;
+            document.querySelector('[name="niveau"]').value = data.niveau;
+            toggleSkillForm();
+        });
+}
+        function toggleSkillForm() {
+    const form = document.getElementById('skillForm');
+    form.classList.toggle('hidden');
+}
+
+function editSkill(id) {
+    fetch(`/api/competences/${id}/`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('competence_id').value = data.id;
+            document.querySelector('[name="nom_competence"]').value = data.nom;
+            document.querySelector('[name="categorie"]').value = data.categorie;
+            document.querySelector('[name="niveau"]').value = data.niveau;
+            toggleSkillForm();
+        });
+}
+
+// Fonctions similaires pour les langues
+        // Formations
+function toggleFormationForm() {
+    const viewMode = document.getElementById('formationsViewMode');
+    const formMode = document.getElementById('formationFormMode');
+    const form = document.getElementById('formationForm');
+    
+    form.reset();
+    document.getElementById('formation_id').value = '';
+    document.getElementById('en_cours_formation').checked = false;
+    document.getElementById('date_fin_formation').disabled = false;
+    
+    viewMode.classList.toggle('hidden');
+    formMode.classList.toggle('hidden');
+}
+
+function editFormation(formationId) {
+    const formationElement = document.getElementById('formation-' + formationId);
+    const formationData = JSON.parse(formationElement.dataset.formation);
+    
+    document.getElementById('formation_id').value = formationData.id;
+    document.getElementById('diplome').value = formationData.diplome;
+    document.getElementById('etablissement').value = formationData.etablissement;
+    document.getElementById('domaine_etude').value = formationData.domaine_etude || '';
+    document.getElementById('date_debut_formation').value = formationData.date_debut;
+    document.getElementById('date_fin_formation').value = formationData.date_fin || '';
+    document.getElementById('en_cours_formation').checked = formationData.en_cours;
+    document.getElementById('description_formation').value = formationData.description || '';
+    
+    if (formationData.en_cours) {
+        document.getElementById('date_fin_formation').disabled = true;
+    }
+    
+    toggleFormationForm();
+}
+
+document.getElementById('en_cours_formation').addEventListener('change', function() {
+    const dateFinField = document.getElementById('date_fin_formation');
+    dateFinField.disabled = this.checked;
+    if (this.checked) {
+        dateFinField.value = '';
+    }
+});
+        // Fonction pour basculer entre les modes
+function toggleExperienceForm() {
+    const viewMode = document.getElementById('experiencesViewMode');
+    const formMode = document.getElementById('experienceFormMode');
+    const form = document.getElementById('experienceForm');
+    
+    // Réinitialiser le formulaire
+    form.reset();
+    document.getElementById('experience_id').value = '';
+    document.getElementById('en_cours').checked = false;
+    document.getElementById('date_fin').disabled = false;
+    
+    viewMode.classList.toggle('hidden');
+    formMode.classList.toggle('hidden');
+}
+
+// Fonction pour éditer une expérience
+function editExperience(experienceId) {
+    const experienceElement = document.getElementById('experience-' + experienceId);
+    const experienceData = JSON.parse(experienceElement.dataset.experience);
+    
+    // Remplir le formulaire
+    document.getElementById('experience_id').value = experienceData.id;
+    document.getElementById('poste').value = experienceData.poste;
+    document.getElementById('entreprise').value = experienceData.entreprise;
+    document.getElementById('lieu').value = experienceData.lieu || '';
+    document.getElementById('date_debut').value = experienceData.date_debut;
+    document.getElementById('date_fin').value = experienceData.date_fin || '';
+    document.getElementById('en_cours').checked = experienceData.en_cours;
+    document.getElementById('description').value = experienceData.description || '';
+    
+    // Désactiver date_fin si en cours
+    if (experienceData.en_cours) {
+        document.getElementById('date_fin').disabled = true;
+    }
+    
+    toggleExperienceForm();
+}
+
+// Gestion du changement de l'état "en cours"
+document.getElementById('en_cours').addEventListener('change', function() {
+    const dateFinField = document.getElementById('date_fin');
+    dateFinField.disabled = this.checked;
+    if (this.checked) {
+        dateFinField.value = '';
+    }
+});
+        
+        // Fonction pour basculer les préférences
+function toggleEditPreferences() {
+    const viewMode = document.getElementById('preferencesViewMode');
+    const editMode = document.getElementById('preferencesEditMode');
+    
+    viewMode.classList.toggle('hidden');
+    editMode.classList.toggle('hidden');
+}
+
+// Fonction pour sélectionner le type d'activité dans les préférences
+function selectWorkTypePref(type) {
+    document.getElementById(`pref-${type}`).checked = true;
+    updateWorkTypePrefButtons();
+}
+
+// Fonction pour mettre à jour le style des boutons de type d'activité
+function updateWorkTypePrefButtons() {
+    const types = ['sur-site', 'hybride', 'a-distance'];
+    types.forEach(type => {
+        const btn = document.querySelector(`button[onclick*="${type}"]`);
+        const radio = document.getElementById(`pref-${type}`);
+        if (radio.checked) {
+            btn.classList.add('border-blue-600', 'bg-blue-100', 'text-blue-700');
+            btn.classList.remove('border-gray-300', 'bg-white', 'text-gray-700');
+        } else {
+            btn.classList.add('border-gray-300', 'bg-white', 'text-gray-700');
+            btn.classList.remove('border-blue-600', 'bg-blue-100', 'text-blue-700');
+        }
+    });
+}
+        // Fonction pour basculer entre les modes visualisation et édition
+        function toggleEdit() {
+            const viewMode = document.getElementById('viewMode');
+            const editMode = document.getElementById('editMode');
+            
+            viewMode.classList.toggle('hidden');
+            editMode.classList.toggle('hidden');
+        }
+
+        // Fonction pour basculer les préférences
+        function toggleEditPreferences() {
+            const viewMode = document.getElementById('preferencesViewMode');
+            const editMode = document.getElementById('preferencesEditMode');
+            
+            viewMode.classList.toggle('hidden');
+            editMode.classList.toggle('hidden');
+        }
+
+        // Fonction pour basculer entre les modes visualisation et édition
+        function toggleEdit() {
+            const viewMode = document.getElementById('viewMode');
+            const editMode = document.getElementById('editMode');
+            
+            viewMode.classList.toggle('hidden');
+            editMode.classList.toggle('hidden');
+        }
+
+        // Fonction pour basculer les préférences
+        function toggleEditPreferences() {
+            const viewMode = document.getElementById('preferencesViewMode');
+            const editMode = document.getElementById('preferencesEditMode');
+            
+            viewMode.classList.toggle('hidden');
+            editMode.classList.toggle('hidden');
+        }
+
+        // Fonction pour prévisualiser l'image de profil
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('profileImage').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Fonction pour supprimer le CV
+        function deleteCV() {
+            Swal.fire({
+                title: 'Êtes-vous sûr?',
+                text: "Vous ne pourrez pas revenir en arrière!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Oui, supprimer!',
+                cancelButtonText: 'Annuler'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch('{% url "candidat:delete_cv" %}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCookie('csrftoken'),
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire(
+                                'Supprimé!',
+                                'Votre CV a été supprimé.',
+                                'success'
+                            ).then(() => {
+                                window.location.reload();
+                            });
+                        } else {
+                            Swal.fire(
+                                'Erreur!',
+                                data.message || 'Une erreur est survenue.',
+                                'error'
+                            );
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        Swal.fire(
+                            'Erreur!',
+                            'Une erreur est survenue lors de la suppression.',
+                            'error'
+                        );
+                    });
+                }
+            });
+        }
+
+        // Fonction pour récupérer le token CSRF
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Profile Menu Toggle
+        const profileBtn = document.getElementById('profileBtn');
+        const profileMenu = document.getElementById('profileMenu');
+        
+        profileBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            profileMenu.classList.toggle('active');
+            this.querySelector('.fa-chevron-down').classList.toggle('rotate-180');
+        });
+        
+        document.addEventListener('click', function() {
+            profileMenu.classList.remove('active');
+            profileBtn.querySelector('.fa-chevron-down').classList.remove('rotate-180');
+        });
+        
+        profileMenu.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+
+        // Card Animation on Load
+        document.addEventListener('DOMContentLoaded', function() {
+            const infoCards = document.querySelectorAll('.info-card');
+            infoCards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>

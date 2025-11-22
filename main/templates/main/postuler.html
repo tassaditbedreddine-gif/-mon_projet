@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>{{ annonce.titre }} | RecruNet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            600: '#2563EB',
+                            700: '#1D4ED8'
+                        },
+                        secondary: {
+                            50: '#F8FAFC'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .job-detail-card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        .highlight-badge {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body class="bg-secondary-50">
+    <header class="sticky top-0 z-50 bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="/" class="flex items-center space-x-2">
+                <span class="text-2xl font-bold text-primary-600">recru<span class="text-gray-800">Net.</span></span>
+            </a>
+            
+            <button id="mobile-menu-button" class="md:hidden text-gray-700 focus:outline-none" aria-label="Toggle menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+            
+            <nav class="hidden md:flex items-center space-x-8" aria-label="Main navigation">
+                <a class="text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200" href="{% url 'off' %}">Offres d'emploi</a>
+                <a class="text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200" href="#">Entreprises</a>
+                <a class="text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200" href="#">Ressources</a>
+                <a class="text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200" href="#">À propos</a>
+                
+                <div class="flex space-x-4 ml-8">
+                    <a class="px-4 py-2 border border-primary-600 text-primary-600 rounded-full font-medium hover:bg-blue-50 transition-colors duration-200" href="{% url 'login' %}">Connexion</a>
+                    <a class="px-4 py-2 bg-primary-600 text-white rounded-full font-medium hover:bg-primary-700 transition-colors duration-200" href="{% url 'firststep' %}">Inscription</a>
+                </div>
+            </nav>
+        </div>
+        
+        <div id="mobile-menu" class="hidden md:hidden bg-white py-2 px-4 shadow-lg">
+            <nav class="flex flex-col space-y-2" aria-label="Mobile navigation">
+                <a class="block py-2 text-gray-700 hover:text-primary-600 transition-colors duration-200" href="{% url 'off' %}">Offres d'emploi</a>
+                <a class="block py-2 text-gray-700 hover:text-primary-600 transition-colors duration-200" href="#">Entreprises</a>
+                <a class="block py-2 text-gray-700 hover:text-primary-600 transition-colors duration-200" href="#">Ressources</a>
+                <a class="block py-2 text-gray-700 hover:text-primary-600 transition-colors duration-200" href="#">À propos</a>
+                
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                    <a class="block w-full py-2 border border-primary-600 text-primary-600 text-center rounded-full mb-3 hover:bg-blue-50 transition-colors duration-200" href="{% url 'login' %}">Connexion</a>
+                    <a class="block w-full py-2 bg-primary-600 text-white text-center rounded-full hover:bg-primary-700 transition-colors duration-200" href="{% url 'firststep' %}">Inscription</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <div class="bg-white p-8 rounded-xl job-detail-card">
+            <!-- Job Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ annonce.titre }}</h1>
+                    <div class="flex items-center space-x-4">
+                        <p class="text-primary-600 font-medium text-lg">
+                            <i class="fas fa-building mr-2"></i>{{ annonce.recruteur.entreprise }}
+                        </p>
+                        {% if annonce.publie %}
+                        <span class="highlight-badge bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
+                            <i class="fas fa-bolt mr-1"></i>Publié
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <a  href="{% url 'login' %}"class="w-full md:w-auto px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium text-center transition-colors duration-200">
+                    <i class="fas fa-paper-plane mr-2"></i>Postuler maintenant
+                </a>
+            </div>
+
+            <!-- Job Meta -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 bg-blue-50 p-6 rounded-lg">
+                <div class="flex items-start space-x-3">
+                    <div class="bg-blue-100 p-2 rounded-full text-blue-600">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Lieu de travail</p>
+                        <p class="font-medium">{{ annonce.lieu }}</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start space-x-3">
+                    <div class="bg-blue-100 p-2 rounded-full text-blue-600">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Type de contrat</p>
+                        <p class="font-medium">{{ annonce.get_type_contrat_display }}</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start space-x-3">
+                    <div class="bg-blue-100 p-2 rounded-full text-blue-600">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Niveau du poste</p>
+                        <p class="font-medium">{{ annonce.get_niveau_poste_display }}</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start space-x-3">
+                    <div class="bg-blue-100 p-2 rounded-full text-blue-600">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Niveau d'étude</p>
+                        <p class="font-medium">{{ annonce.get_niveau_etude_display }}</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start space-x-3">
+                    <div class="bg-blue-100 p-2 rounded-full text-blue-600">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Postes disponibles</p>
+                        <p class="font-medium">{{ annonce.nombre_postes }} poste(s)</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start space-x-3">
+                    <div class="bg-blue-100 p-2 rounded-full text-blue-600">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Expérience requise</p>
+                        <p class="font-medium">{{ annonce.get_experience_display }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Job Content -->
+            <div class="space-y-8">
+                <!-- Description -->
+                <section>
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-900 border-b pb-2">
+                        <i class="fas fa-align-left text-primary-600 mr-2"></i>Description du poste
+                    </h2>
+                    <p class="text-gray-700 leading-relaxed whitespace-pre-line">
+                        {{ annonce.description }}
+                    </p>
+                </section>
+
+                <!-- Missions -->
+                <section>
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-900 border-b pb-2">
+                        <i class="fas fa-tasks text-primary-600 mr-2"></i>Missions principales
+                    </h2>
+                    <ul class="space-y-3 text-gray-700">
+                        {% for mission in annonce.missions.all %}
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                            <span>{{ mission.description }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="text-gray-500">Aucune mission spécifiée</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                <!-- Compétences -->
+                <section>
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-900 border-b pb-2">
+                        <i class="fas fa-brain text-primary-600 mr-2"></i>Compétences requises
+                    </h2>
+                    <div class="flex flex-wrap gap-2">
+                        {% for competence in annonce.competences.all %}
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full">{{ competence.nom }}</span>
+                        {% empty %}
+                        <span class="text-gray-500">Aucune compétence spécifiée</span>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <!-- Profil -->
+                <section>
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-900 border-b pb-2">
+                        <i class="fas fa-user-graduate text-primary-600 mr-2"></i>Profil recherché
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="font-medium text-lg mb-2 text-gray-800">Formation</h3>
+                            <ul class="space-y-2 text-gray-700">
+                                <li class="flex items-start">
+                                    <i class="fas fa-check text-primary-600 mt-1 mr-2"></i>
+                                    <span>{{ annonce.get_niveau_etude_display }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-lg mb-2 text-gray-800">Expérience</h3>
+                            <ul class="space-y-2 text-gray-700">
+                                <li class="flex items-start">
+                                    <i class="fas fa-check text-primary-600 mt-1 mr-2"></i>
+                                    <span>{{ annonce.get_experience_display }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-lg mb-2 text-gray-800">Langues</h3>
+                            <ul class="space-y-2 text-gray-700">
+                                {% for langue in annonce.langues.all %}
+                                <li class="flex items-start">
+                                    <i class="fas fa-check text-primary-600 mt-1 mr-2"></i>
+                                    <span>{{ langue.nom }} ({{ langue.get_niveau_display }})</span>
+                                </li>
+                                {% empty %}
+                                <li class="text-gray-500">Aucune langue spécifiée</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-lg mb-2 text-gray-800">Qualités</h3>
+                            <ul class="space-y-2 text-gray-700">
+                                {% for qualite in annonce.qualites.all %}
+                                <li class="flex items-start">
+                                    <i class="fas fa-check text-primary-600 mt-1 mr-2"></i>
+                                    <span>{{ qualite.nom }}</span>
+                                </li>
+                                {% empty %}
+                                <li class="text-gray-500">Aucune qualité spécifiée</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CTA -->
+                <div class="pt-6 border-t">
+                    <a  href="{% url 'login' %}" class="inline-flex items-center px-8 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium text-lg transition-colors duration-200">
+                        <i class="fas fa-paper-plane mr-3"></i>Postuler à cette offre
+                    </a>
+                    <p class="mt-3 text-sm text-gray-500">
+                        <i class="fas fa-info-circle mr-1"></i>Date de publication : {{ annonce.date_publication|date:"d/m/Y" }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+            
+            // Toggle aria-expanded attribute
+            const isExpanded = this.getAttribute('aria-expanded') === 'true';
+            this.setAttribute('aria-expanded', !isExpanded);
+        });
+    </script>
+</body>
+</html>

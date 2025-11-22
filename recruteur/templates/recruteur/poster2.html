@@ -1,0 +1,221 @@
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créer une annonce d'emploi - Étape 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script>
+        function validerEtape2() {
+            const requiredFields = [
+                {id: 'type-contrat', value: "Type du contrat", message: "Type de contrat"},
+                {id: 'nombre-postes', message: "Nombre de postes"},
+                {id: 'description-poste', message: "Description du poste"},
+                {id: 'lieu-travail', message: "Lieu de travail"},
+                {id: 'langue-requise', message: "Langue requise"}
+            ];
+
+            for (const field of requiredFields) {
+    const element = document.getElementById(field.id);
+    if (!element || (field.hasOwnProperty('value') && element.value === field.value)) {
+        alert(`Veuillez remplir le champ "${field.message}"`);
+        return false;
+    }
+}
+            
+            const etape2Data = {
+                typeContrat: document.getElementById('type-contrat').value,
+                nombrePostes: document.getElementById('nombre-postes').value,
+                description: document.getElementById('description-poste').value,
+                permisRequise: document.getElementById('permis-requis').value,
+                lieuTravail: document.getElementById('lieu-travail').value,
+                langueRequise: document.getElementById('langue-requise').value
+            };
+            
+            localStorage.setItem('etape2Data', JSON.stringify(etape2Data));
+            window.location.href = "/recruteur/posteee/";
+            return false;
+        }
+
+        function retourEtape1() {
+            window.location.href = "/recruteur/poste/";
+        }
+
+        function updateCharCount() {
+            const description = document.getElementById('description-poste').value;
+            document.getElementById('char-count').textContent = description.length;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedData = localStorage.getItem('etape2Data');
+            if (savedData) {
+                const formData = JSON.parse(savedData);
+                document.getElementById('type-contrat').value = formData.typeContrat;
+                document.getElementById('nombre-postes').value = formData.nombrePostes;
+                document.getElementById('description-poste').value = formData.description;
+                if (formData.permisRequise) document.getElementById('permis-requis').value = formData.permisRequise;
+                if (formData.lieuTravail) document.getElementById('lieu-travail').value = formData.lieuTravail;
+                if (formData.langueRequise) document.getElementById('langue-requise').value = formData.langueRequise;
+                updateCharCount();
+            }
+        });
+    </script>
+    <style>
+        .progress-bar { height: 4px; background-color: #e5e7eb; }
+        .progress { height: 100%; background-color: #3b82f6; width: 66%; }
+        select:invalid, select option:first-child { color: #9ca3af; }
+        .editor-btn { padding: 0.25rem 0.5rem; }
+        .compact-input { padding-top: 0.4rem; padding-bottom: 0.4rem; }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <div class="max-w-2xl mx-auto px-4 py-4">
+        <!-- Header compact -->
+        <div class="mb-4">
+            <div class="flex justify-between items-center">
+                <h1 class="text-xl font-bold text-gray-800">Créer une annonce</h1>
+                <span class="text-xs text-gray-500">Étape 2/3</span>
+            </div>
+            <div class="progress-bar mt-1 rounded">
+                <div class="progress rounded"></div>
+            </div>
+        </div>
+        
+        <!-- Carte compacte -->
+        <div class="bg-white rounded-lg border border-gray-200 shadow-xs">
+            <div class="px-4 py-3 border-b border-gray-200 bg-gray-50">
+                <h2 class="text-md font-semibold text-gray-800">Détails du poste</h2>
+            </div>
+            
+            <div class="p-4">
+                <form class="space-y-4" onsubmit="return validerEtape2()">
+                    <!-- Type de contrat compact -->
+                    <div>
+                        <label for="type-contrat" class="block text-xs font-medium text-gray-700 mb-1">Type de contrat *</label>
+                        <select id="type-contrat" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-blue-200 focus:border-blue-500">
+                            <option value="CDI">CDI</option>
+                            <option value="CDD">CDD ou Mission</option>
+                            <option value="Stage">Stage - Temps Partiel</option>
+                            <option value="indépendant">Indépendant/saisonnier</option>
+                            <option value="Consultant">Consultant</option>
+                            <option value="emploie">Pré-emploi</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Nombre de postes compact -->
+                    <div>
+                        <label for="nombre-postes" class="block text-xs font-medium text-gray-700 mb-1">Nombre de postes *</label>
+                        <input type="number" id="nombre-postes" value="1" min="1" 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-blue-200 focus:border-blue-500">
+                    </div>
+                    
+                    <!-- Description compacte -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-medium text-gray-700">Description *</label>
+                            <span class="text-xs text-gray-500">
+                                <span id="char-count">0</span> caractères
+                            </span>
+                        </div>
+                        
+                        <div class="flex mb-1">
+                            <button type="button" class="flex items-center bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-3 py-1.5 rounded-md text-xs hover:from-purple-700 hover:to-indigo-700">
+                                <i class="fas fa-magic mr-1 text-xs"></i> Générer avec IA
+                            </button>
+                        </div>
+                        
+                        <textarea id="description-poste" rows="6" oninput="updateCharCount()"
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-blue-200 focus:border-blue-500"
+                                  placeholder="Description:
+Présentez en 2 ou 3 phrases le poste et le profil recherché.
+
+Responsabilités:
+Listez les missions principales.
+
+Exigences:
+Compétences requises.
+
+Avantages:
+Avantages du poste."></textarea>
+                        
+                        <!-- Barre d'outils compacte -->
+                        <div class="flex flex-wrap gap-1 mt-1 p-1 bg-gray-50 rounded">
+                            <button type="button" class="editor-btn text-gray-600 hover:bg-gray-200 rounded">
+                                <i class="fas fa-bold text-xs"></i>
+                            </button>
+                            <button type="button" class="editor-btn text-gray-600 hover:bg-gray-200 rounded">
+                                <i class="fas fa-italic text-xs"></i>
+                            </button>
+                            <button type="button" class="editor-btn text-gray-600 hover:bg-gray-200 rounded">
+                                <i class="fas fa-underline text-xs"></i>
+                            </button>
+                            <button type="button" class="editor-btn text-gray-600 hover:bg-gray-200 rounded">
+                                <i class="fas fa-list-ul text-xs"></i>
+                            </button>
+                            <button type="button" class="editor-btn text-gray-600 hover:bg-gray-200 rounded">
+                                <i class="fas fa-list-ol text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Nouvelle section Préférences -->
+                    <div class="pt-4 border-t border-gray-200">
+                        <h3 class="text-sm font-semibold text-gray-800 mb-3">Préférences</h3>
+                        
+                        <!-- Permis demandé -->
+                        <div class="mb-4">
+                            <label for="permis-requis" class="block text-xs font-medium text-gray-700 mb-1">Permis demandé</label>
+                            <select id="permis-requis" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-blue-200 focus:border-blue-500">
+                                <option value="Aucun">Aucun permis requis</option>
+                                <option value="Permis B">Permis B (Voiture)</option>
+                                <option value="Permis C">Permis C (Poids lourd)</option>
+                                <option value="Permis D">Permis D (Transport en commun)</option>
+                                <option value="Permis EB">Permis EB (Remorque)</option>
+                                <option value="Permis moto">Permis moto</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Lieu de travail -->
+                        <div class="mb-4">
+                            <label for="lieu-travail" class="block text-xs font-medium text-gray-700 mb-1">Lieu de travail *</label>
+                            <input type="text" id="lieu-travail" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-blue-200 focus:border-blue-500"
+                                   placeholder="Ex: Paris, Télétravail, etc.">
+                        </div>
+                        
+                        <!-- Langue requise -->
+                        <div>
+                            <label for="langue-requise" class="block text-xs font-medium text-gray-700 mb-1">Langue requise *</label>
+                            <select id="langue-requise" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-blue-200 focus:border-blue-500">
+                                <option value="Français">Français</option>
+                                <option value="Anglais">Anglais</option>
+                                <option value="Français et Anglais">Français et Anglais</option>
+                                <option value="Allemand">Allemand</option>
+                                <option value="Espagnol">Espagnol</option>
+                                <option value="Autre">Autre langue</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Boutons compacts -->
+                    <div class="flex justify-between pt-3 border-t border-gray-200">
+                        <button type="button" onclick="retourEtape1()" 
+                                class="px-4 py-1.5 border rounded-md text-sm text-gray-700 hover:bg-gray-50">
+                            <i class="fas fa-arrow-left mr-1 text-xs"></i> Précédent
+                        </button>
+                        <button type="submit" 
+                                class="px-4 py-1.5 bg-blue-600 rounded-md text-sm text-white hover:bg-blue-700">
+                            Continuer <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="mt-3 text-center">
+            <a href="#" class="text-xs text-gray-500 hover:text-gray-700">Créer plus tard</a>
+        </div>
+    </div>
+</body>
+</html>

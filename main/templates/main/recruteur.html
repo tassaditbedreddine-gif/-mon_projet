@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription Recruteur | Recru Net</title>
+    
+    <!-- Preload resources -->
+    <link rel="preload" href="https://cdn.tailwindcss.com" as="script">
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" as="style">
+    
+    <!-- CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            500: '#3B82F6',
+                            600: '#2563EB',
+                            700: '#1D4ED8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+        
+        .signup-card {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-radius: 12px;
+        }
+        
+        .signup-card:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .input-field {
+            transition: all 0.2s ease;
+        }
+        
+        .input-field:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        .toggle-password {
+            transition: color 0.2s ease;
+        }
+        
+        .toggle-password:hover {
+            color: #2563EB;
+        }
+        
+        .btn-primary {
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+        }
+        
+        .checkbox-label {
+            transition: color 0.2s ease;
+        }
+        
+        .checkbox:hover .checkbox-label {
+            color: #1D4ED8;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="signup-card bg-white p-8 w-full max-w-md">
+        <!-- Logo -->
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-primary-600 mb-1">Recru Net</h1>
+            <p class="text-gray-600">La plateforme de recrutement intelligente</p>
+        </div>
+        
+        <h2 class="text-2xl font-semibold text-center mb-2">Inscription Recruteur</h2>
+        <p class="text-gray-600 text-center mb-6">Complétez votre profil pour accéder à des milliers de talents</p>
+
+        {% if error %}
+        <div class="bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-4 flex items-start" role="alert">
+            <i class="fas fa-exclamation-circle mt-1 mr-2"></i>
+            <div>{{ message }}</div>
+        </div>
+        {% endif %}
+
+        <form action="{% url 'recruteur' %}" method="post">
+            {% csrf_token %}
+            
+            <!-- Nom et Prénom -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label for="prenom" class="block text-gray-700 font-medium mb-1">Prénom <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-user text-gray-400"></i>
+                        </div>
+                        <input type="text" id="prenom" name="prenom" placeholder="Votre prénom" 
+                            class="input-field w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500">
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="nom" class="block text-gray-700 font-medium mb-1">Nom <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-user text-gray-400"></i>
+                        </div>
+                        <input type="text" id="nom" name="nom" placeholder="Votre nom" 
+                            class="input-field w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Entreprise -->
+            <div class="mb-4">
+                <label for="entreprise" class="block text-gray-700 font-medium mb-1">Entreprise <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-building text-gray-400"></i>
+                    </div>
+                    <input type="text" id="entreprise" name="entreprise" placeholder="Recru Net" 
+                        class="input-field w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500">
+                </div>
+            </div>
+            
+            <!-- Email -->
+            <div class="mb-4">
+                <label for="email" class="block text-gray-700 font-medium mb-1">Email professionnel <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-envelope text-gray-400"></i>
+                    </div>
+                    <input type="email" id="email" name="email" placeholder="votre@email.com" 
+                        class="input-field w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500">
+                </div>
+            </div>
+            
+            <!-- Téléphone -->
+            <div class="mb-4">
+                <label for="telephone" class="block text-gray-700 font-medium mb-1">Téléphone <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-phone text-gray-400"></i>
+                    </div>
+                    <input type="tel" id="telephone" name="telephone" placeholder="06 12 34 56 78" 
+                        class="input-field w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500">
+                </div>
+            </div>
+            
+            <!-- Mot de passe -->
+            <div class="mb-4">
+                <label for="password" class="block text-gray-700 font-medium mb-1">Mot de passe <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-lock text-gray-400"></i>
+                    </div>
+                    <input type="password" id="password" name="password" placeholder="••••••••" 
+                        class="input-field w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500">
+                    <i class="fas fa-eye toggle-password absolute right-3 top-3 text-gray-500 cursor-pointer" data-target="password"></i>
+                </div>
+                <p class="text-xs text-gray-500 mt-1">Minimum 8 caractères avec chiffres et lettres</p>
+            </div>
+            
+            <!-- Confirmation mot de passe -->
+            <div class="mb-6">
+                <label for="confirm_password" class="block text-gray-700 font-medium mb-1">Confirmez le mot de passe <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-lock text-gray-400"></i>
+                    </div>
+                    <input type="password" id="confirm_password" name="confirm_password" placeholder="••••••••" 
+                        class="input-field w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500">
+                    <i class="fas fa-eye toggle-password absolute right-3 top-3 text-gray-500 cursor-pointer" data-target="confirm_password"></i>
+                </div>
+            </div>
+            
+            <!-- Checkboxes -->
+            <div class="mb-6 space-y-4">
+                <div class="flex items-start checkbox">
+                    <input type="checkbox" id="terms" name="terms" class="mt-1 form-checkbox text-primary-600 rounded focus:ring-primary-500" required>
+                    <label for="terms" class="checkbox-label ml-2 text-sm text-gray-700">
+                        J'accepte les <a href="#" class="text-primary-600 hover:underline">Conditions d'utilisation</a> et la <a href="#" class="text-primary-600 hover:underline">Politique de confidentialité</a> de Recru Net
+                    </label>
+                </div>
+                
+                <div class="flex items-start checkbox">
+                    <input type="checkbox" id="marketing" name="marketing" class="mt-1 form-checkbox text-primary-600 rounded focus:ring-primary-500">
+                    <label for="marketing" class="checkbox-label ml-2 text-sm text-gray-700">
+                        Je souhaite recevoir des conseils et offres exclusives par email
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Bouton d'inscription -->
+            <button type="submit" class="btn-primary w-full bg-primary-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 mb-4">
+                <i class="fas fa-user-plus mr-2"></i> Créer mon compte
+            </button>
+            
+            <!-- Lien vers connexion -->
+            <div class="text-center text-sm text-gray-600">
+                Déjà inscrit ? <a href="{% url 'login' %}" class="text-primary-600 font-medium hover:underline">Connectez-vous</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Toggle password visibility
+        document.querySelectorAll('.toggle-password').forEach(icon => {
+            icon.addEventListener('click', function() {
+                const input = document.getElementById(this.dataset.target);
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    this.classList.replace('fa-eye', 'fa-eye-slash');
+                } else {
+                    input.type = 'password';
+                    this.classList.replace('fa-eye-slash', 'fa-eye');
+                }
+            });
+        });
+        
+        // Animation on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const card = document.querySelector('.signup-card');
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(10px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 50);
+            
+            // Password strength indicator (optional)
+            const passwordInput = document.getElementById('password');
+            if (passwordInput) {
+                passwordInput.addEventListener('input', function() {
+                    // Could add password strength meter here
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,802 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Détail Annonce | RecruNet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            600: '#2563EB',
+                            700: '#1D4ED8'
+                        },
+                        secondary: {
+                            50: '#F8FAFC'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    
+    <style>
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        
+        .profile-menu {
+            transition: all 0.2s ease;
+            opacity: 0;
+            transform: translateY(10px);
+            visibility: hidden;
+        }
+        
+        .profile-menu.active {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            width: 90%;
+            max-width: 400px;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            height: 6px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            background-color: #3B82F6;
+        }
+
+        .rotate-180 {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Modal de confirmation de suppression -->
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+                    <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">Supprimer l'annonce</h3>
+                <p class="text-sm text-gray-500 mb-6">Êtes-vous sûr de vouloir supprimer cette annonce ? Cette action est irréversible.</p>
+                
+                <div class="flex justify-center space-x-4">
+                    <button type="button" id="cancelDelete" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
+                        Annuler
+                    </button>
+                    <form id="deleteForm" method="POST" action="{% url 'recruteur:supprimer_annonce' annonce.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+                            Supprimer
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar w-64 bg-white shadow-md flex-shrink-0">
+            <div class="p-6 flex flex-col h-full">
+                <a href="#" class="text-primary-600 text-2xl font-bold mb-10">recru<span class="text-gray-800">Net.</span></a>
+                
+                <a href="{% url 'recruteur:poste' %}" class="w-full bg-primary-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-primary-700 mb-8 text-center transition-all duration-200 flex items-center justify-center">
+                    <i class="fas fa-plus mr-2"></i> Créer une annonce
+                </a>
+                
+                <nav class="flex-1">
+                    <ul class="space-y-3">
+                        <li>
+                            <a class="flex items-center py-2 px-3 rounded-lg text-gray-600 hover:bg-gray-100" 
+                                href="{% url 'recruteur:dashboardr' %}">
+                                <i class="fas fa-home mr-3 w-5 text-center"></i>
+                                <span>Accueil</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="flex items-center py-2 px-3 rounded-lg text-gray-600 hover:bg-gray-100" 
+                                href="{% url 'recruteur:annonces' %}">
+                                <i class="fas fa-bullhorn mr-3 w-5 text-center"></i>
+                                <span>Annonces</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="flex items-center py-2 px-3 rounded-lg text-gray-600 hover:bg-gray-100" 
+                                href="{% url 'recruteur:parametre' %}">
+                                <i class="fas fa-cog mr-3 w-5 text-center"></i>
+                                <span>Paramètres</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                
+                <div class="mt-auto pt-4 border-t border-gray-200">
+                    <div class="text-xs text-gray-500">
+                        © 2025 RecruNet<br>Tous droits réservés
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="bg-white shadow-sm z-10">
+                <div class="flex justify-between items-center p-6">
+                    <div>
+                        <h1 class="text-2xl font-semibold text-gray-900">Modifier l'annonce</h1>
+                        <p class="text-sm text-gray-500 mt-1">{{ annonce.metier }} • {{ annonce.lieu }}</p>
+                    </div>
+
+                    <!-- Profil avec menu déroulant -->
+                    <div class="relative">
+                        <button id="profileBtn" class="flex items-center space-x-2 text-gray-700 hover:text-primary-600">
+                            <div class="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center text-primary-600">
+                                <i class="fas fa-user text-lg"></i>
+                            </div>
+                            <span class="font-medium">{{ recruteur.prenom }}</span>
+                            <i class="fas fa-chevron-down text-xs transition-transform duration-200"></i>
+                        </button>
+
+                        <div id="profileMenu" class="profile-menu absolute right-0 mt-2 w-64 bg-white shadow-lg rounded-lg overflow-hidden z-50">
+                            <div class="p-4 border-b">
+                                <p class="font-semibold text-gray-900">{{ recruteur.prenom }} {{ recruteur.nom }}</p>
+                                <p class="text-sm text-gray-500 truncate">{{ recruteur.email }}</p>
+                            </div>
+                            <ul>
+                                <li class="border-b border-gray-100 last:border-b-0">
+                                    <a href="{% url 'recruteur:parametre' %}" class="flex items-center p-3 text-gray-700 hover:bg-gray-50 transition">
+                                        <i class="fas fa-user mr-3 text-gray-400 w-5 text-center"></i>
+                                        <span>Compte personnel</span>
+                                    </a>
+                                </li>
+                                <li class="border-b border-gray-100 last:border-b-0">
+                                    <a href="{% url 'accueil' %}" class="flex items-center p-3 text-red-600 hover:bg-red-50 transition">
+                                        <i class="fas fa-sign-out-alt mr-3 text-red-400 w-5 text-center"></i>
+                                        <span>Se déconnecter</span>
+                                    </a>
+                                </li>
+                            </ul>
+                            <div class="p-3 border-t border-gray-100 flex justify-between bg-gray-50">
+                                <button class="text-sm font-medium text-primary-600">Français</button>
+                                <button class="text-sm text-gray-500 hover:text-gray-700">English</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6 bg-secondary-50">
+                {% if messages or request.GET.deleted %}
+                    {% for message in messages %}
+                    <div class="mb-4 p-4 text-sm {% if message.tags == 'success' %}text-green-700 bg-green-100{% else %}text-red-700 bg-red-100{% endif %} rounded-lg">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                    
+                    {% if request.GET.deleted %}
+                    <div class="mb-4 p-4 text-sm text-green-700 bg-green-100 rounded-lg">
+                        L'annonce a été supprimée avec succès.
+                    </div>
+                    {% endif %}
+                {% endif %}
+
+                <div class="max-w-4xl mx-auto">
+                    <form method="post" action="{% url 'recruteur:modifier_annonce' annonce.id %}">
+                        {% csrf_token %}
+                        <!-- Champs cachés pour les scores -->
+                        <input type="hidden" id="experience_score" name="experience_score" value="{{ annonce.experience_score }}">
+                        <input type="hidden" id="niveau_etude_score" name="niveau_etude_score" value="{{ annonce.niveau_etude_score }}">
+                        <input type="hidden" id="lieu_score" name="lieu_score" value="{{ annonce.lieu_score }}">
+<input type="hidden" id="langue_score" name="langue_score" value="{{ annonce.langue_score }}">
+<input type="hidden" id="permis_score" name="permis_score" value="{{ annonce.permis_score }}">
+                        
+                        <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                            <!-- Boutons d'action -->
+                            <div class="flex justify-between gap-3 mb-6">
+                                <a href="{% url 'recruteur:annonces' %}" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
+                                    <i class="fas fa-arrow-left mr-2"></i>Retour
+                                </a>
+                                <div class="flex gap-3">
+                                    {% if not annonce.publie %}
+                                    <button type="submit" name="publier" value="true" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition">
+                                        <i class="fas fa-paper-plane mr-2"></i>Publier
+                                    </button>
+                                    {% endif %}
+                                    <button type="submit" name="sauvegarder" value="true" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+                                        <i class="fas fa-save mr-2"></i>Enregistrer
+                                    </button>
+                                    {% if annonce.candidatures.count > 0 %}
+                                    <button type="button" onclick="evaluateCandidates()" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition flex items-center">
+                                        <i class="fas fa-robot mr-2"></i>Évaluer
+                                    </button>
+                                    {% endif %}
+                                    <button type="button" onclick="openDeleteModal()" class="px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition">
+                                        <i class="fas fa-trash mr-2"></i>Supprimer
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Statut -->
+                            <div class="mb-6">
+                                <span class="px-3 py-1 rounded-full text-sm font-medium 
+                                    {% if annonce.publie %}bg-green-100 text-green-800{% else %}bg-blue-100 text-blue-800{% endif %}">
+                                    {% if annonce.publie %}Publié{% else %}En brouillon{% endif %}
+                                </span>
+                            </div>
+
+                            <!-- Détails de l'annonce -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                                <div>
+                                    <h2 class="text-lg font-semibold mb-4">Informations de base</h2>
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label for="titre" class="block text-sm text-gray-500">Titre du poste</label>
+                                            <input type="text" id="titre" name="titre" value="{{ annonce.titre }}" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary-600 focus:border-primary-600" required>
+                                        </div>
+                                        <div>
+                                            <label for="metier" class="block text-sm text-gray-500">Métier</label>
+                                            <input type="text" id="metier" name="metier" value="{{ annonce.metier }}" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary-600 focus:border-primary-600" required>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between items-center mb-1">
+                                                <label for="lieu" class="block text-sm text-gray-500">Lieu de travail</label>
+                                                <span class="text-xs font-medium text-primary-600">
+                                                    Importance: <span id="lieu-score-value" class="score-value">{{ annonce.lieu_score|default:"0" }}%</span>
+                                                </span>
+                                            </div>
+                                            <input type="text" id="lieu" name="lieu" value="{{ annonce.lieu }}" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary-600 focus:border-primary-600" required>
+                                            <div class="flex items-center mt-2 space-x-3">
+                                                <input type="range" min="0" max="100" value="{{ annonce.lieu_score|default:'0' }}" 
+                                                       class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer score-slider" 
+                                                       id="lieu-slider"
+                                                       data-field="lieu"
+                                                       aria-label="Importance du lieu de travail">
+                                                <span id="lieu-badge" class="score-badge {% if annonce.lieu_score >= 80 %}bg-green-100 text-green-800{% elif annonce.lieu_score >= 50 %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                                    {{ annonce.lieu_score|default:"0" }}%
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label for="type_lieu" class="block text-sm text-gray-500">Type de travail</label>
+                                            <select id="type_lieu" name="type_lieu" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary-600 focus:border-primary-600" required>
+                                                <option value="sur-site" {% if annonce.type_lieu == 'sur-site' %}selected{% endif %}>Sur Site</option>
+                                                <option value="hybride" {% if annonce.type_lieu == 'hybride' %}selected{% endif %}>Hybride</option>
+                                                <option value="a-distance" {% if annonce.type_lieu == 'a-distance' %}selected{% endif %}>À distance</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h2 class="text-lg font-semibold mb-4">Exigences et Préférences</h2>
+                                    <div class="space-y-3">
+                                        <!-- Expérience requise avec score -->
+                                        <div class="mb-4">
+                                            <div class="flex justify-between items-center mb-1">
+                                                <label for="experience" class="block text-sm font-medium text-gray-700">Expérience requise</label>
+                                                <span class="text-xs font-medium text-primary-600">
+                                                    Importance: <span id="experience-score-value" class="score-value">{{ annonce.experience_score|default:"0" }}%</span>
+                                                </span>
+                                            </div>
+                                            
+                                            <select id="experience" name="experience" 
+                                                    class="w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                                                    required>
+                                                <option value="a" {% if annonce.experience == 'a' %}selected{% endif %}>Moins d'un an</option>
+                                                <option value="b" {% if annonce.experience == 'b' %}selected{% endif %}>1-2 ans</option>
+                                                <option value="c" {% if annonce.experience == 'c' %}selected{% endif %}>3-5 ans</option>
+                                                <option value="d" {% if annonce.experience == 'd' %}selected{% endif %}>6-10 ans</option>
+                                                <option value="e" {% if annonce.experience == 'e' %}selected{% endif %}>Plus de 10 ans</option>
+                                            </select>
+                                            
+                                            <div class="flex items-center mt-2 space-x-3">
+                                                <input type="range" min="0" max="100" value="{{ annonce.experience_score|default:'0' }}" 
+                                                       class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer score-slider" 
+                                                       id="experience-slider"
+                                                       data-field="experience"
+                                                       aria-label="Importance de l'expérience requise">
+                                                
+                                                <span id="experience-badge" class="score-badge {% if annonce.experience_score >= 80 %}bg-green-100 text-green-800{% elif annonce.experience_score >= 50 %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                                    {{ annonce.experience_score|default:"0" }}%
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Niveau d'étude avec score -->
+                                        <div class="mb-4">
+                                            <div class="flex justify-between items-center mb-1">
+                                                <label for="niveau_etude" class="block text-sm font-medium text-gray-700">Niveau d'étude</label>
+                                                <span class="text-xs font-medium text-primary-600">
+                                                    Importance: <span id="niveau-etude-score-value" class="score-value">{{ annonce.niveau_etude_score|default:"0" }}%</span>
+                                                </span>
+                                            </div>
+                                            
+                                            <select id="niveau_etude" name="niveau_etude" 
+                                                    class="w-full p-2.5 border border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                                                    required>
+                                                <option value="s" {% if annonce.niveau_etude == 's' %}selected{% endif %}>Secondaire</option>
+                                                <option value="t" {% if annonce.niveau_etude == 't' %}selected{% endif %}>Terminal</option>
+                                                <option value="l" {% if annonce.niveau_etude == 'l' %}selected{% endif %}>Licence (Bac+3)</option>
+                                                <option value="m1" {% if annonce.niveau_etude == 'm1' %}selected{% endif %}>Master (Bac+4)</option>
+                                                <option value="m2" {% if annonce.niveau_etude == 'm2' %}selected{% endif %}>Master 2 (Bac+5)</option>
+                                                <option value="d" {% if annonce.niveau_etude == 'd' %}selected{% endif %}>Doctorat (Bac+6)</option>
+                                                <option value="n" {% if annonce.niveau_etude == 'n' %}selected{% endif %}>Non diplômé</option>
+                                                <option value="u" {% if annonce.niveau_etude == 'u' %}selected{% endif %}>Universitaire sans diplôme</option>
+                                            </select>
+                                            
+                                            <div class="flex items-center mt-2 space-x-3">
+                                                <input type="range" min="0" max="100" value="{{ annonce.niveau_etude_score|default:'0' }}" 
+                                                       class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer score-slider" 
+                                                       id="niveau-etude-slider"
+                                                       data-field="niveau_etude"
+                                                       aria-label="Importance du niveau d'étude">
+                                                
+                                                <span id="niveau-etude-badge" class="score-badge {% if annonce.niveau_etude_score >= 80 %}bg-green-100 text-green-800{% elif annonce.niveau_etude_score >= 50 %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                                    {{ annonce.niveau_etude_score|default:"0" }}%
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Langue requise -->
+                                        <div>
+                                            <div class="flex justify-between items-center mb-1">
+                                                <label for="langue_requise" class="block text-sm text-gray-500">Langue requise</label>
+                                                <span class="text-xs font-medium text-primary-600">
+                                                    Importance: <span id="langue-score-value" class="score-value">{{ annonce.langue_score|default:"0" }}%</span>
+                                                </span>
+                                            </div>
+                                            <select id="langue_requise" name="langue_requise" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary-600 focus:border-primary-600">
+                                                <option value="Français" {% if annonce.langue_requise == 'Français' %}selected{% endif %}>Français</option>
+                                                <option value="Anglais" {% if annonce.langue_requise == 'Anglais' %}selected{% endif %}>Anglais</option>
+                                                <option value="Français et Anglais" {% if annonce.langue_requise == 'Français et Anglais' %}selected{% endif %}>Français et Anglais</option>
+                                                <option value="Allemand" {% if annonce.langue_requise == 'Allemand' %}selected{% endif %}>Allemand</option>
+                                                <option value="Espagnol" {% if annonce.langue_requise == 'Espagnol' %}selected{% endif %}>Espagnol</option>
+                                                <option value="Autre" {% if annonce.langue_requise == 'Autre' %}selected{% endif %}>Autre langue</option>
+                                            </select>
+                                            <div class="flex items-center mt-2 space-x-3">
+                                                <input type="range" min="0" max="100" value="{{ annonce.langue_score|default:'0' }}" 
+                                                       class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer score-slider" 
+                                                       id="langue-slider"
+                                                       data-field="langue"
+                                                       aria-label="Importance de la langue requise">
+                                                <span id="langue-badge" class="score-badge {% if annonce.langue_score >= 80 %}bg-green-100 text-green-800{% elif annonce.langue_score >= 50 %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                                    {{ annonce.langue_score|default:"0" }}%
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Permis requis -->
+                                        <div>
+                                            <div class="flex justify-between items-center mb-1">
+                                                <label for="permis_requis" class="block text-sm text-gray-500">Permis demandé</label>
+                                                <span class="text-xs font-medium text-primary-600">
+                                                    Importance: <span id="permis-score-value" class="score-value">{{ annonce.permis_score|default:"0" }}%</span>
+                                                </span>
+                                            </div>
+                                            <select id="permis_requis" name="permis_requis" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary-600 focus:border-primary-600">
+                                                <option value="Aucun" {% if annonce.permis_requis == 'Aucun' %}selected{% endif %}>Aucun permis requis</option>
+                                                <option value="Permis B" {% if annonce.permis_requis == 'Permis B' %}selected{% endif %}>Permis B (Voiture)</option>
+                                                <option value="Permis C" {% if annonce.permis_requis == 'Permis C' %}selected{% endif %}>Permis C (Poids lourd)</option>
+                                                <option value="Permis D" {% if annonce.permis_requis == 'Permis D' %}selected{% endif %}>Permis D (Transport en commun)</option>
+                                                <option value="Permis EB" {% if annonce.permis_requis == 'Permis EB' %}selected{% endif %}>Permis EB (Remorque)</option>
+                                                <option value="Permis moto" {% if annonce.permis_requis == 'Permis moto' %}selected{% endif %}>Permis moto</option>
+                                            </select>
+                                            <div class="flex items-center mt-2 space-x-3">
+                                                <input type="range" min="0" max="100" value="{{ annonce.permis_score|default:'0' }}" 
+                                                       class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer score-slider" 
+                                                       id="permis-slider"
+                                                       data-field="permis"
+                                                       aria-label="Importance du permis demandé">
+                                                <span id="permis-badge" class="score-badge {% if annonce.permis_score >= 80 %}bg-green-100 text-green-800{% elif annonce.permis_score >= 50 %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                                    {{ annonce.permis_score|default:"0" }}%
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Description du poste -->
+                            <div class="mb-8">
+                                <label for="description" class="block text-lg font-semibold mb-4">Description du poste</label>
+                                <textarea id="description" name="description" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-600 focus:border-primary-600 h-40" required>{{ annonce.description }}</textarea>
+                            </div>
+
+                            <!-- Informations complémentaires -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <h2 class="text-lg font-semibold mb-4">Conditions</h2>
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label for="type_contrat" class="block text-sm text-gray-500">Type de contrat</label>
+                                            <select id="type_contrat" name="type_contrat" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary-600 focus:border-primary-600" required>
+                                                <option value="CDI" {% if annonce.type_contrat == 'CDI' %}selected{% endif %}>CDI</option>
+                                                <option value="CDD" {% if annonce.type_contrat == 'CDD' %}selected{% endif %}>CDD ou Mission</option>
+                                                <option value="Stage" {% if annonce.type_contrat == 'Stage' %}selected{% endif %}>Stage - Temps Partiel</option>
+                                                <option value="indépendant" {% if annonce.type_contrat == 'indépendant' %}selected{% endif %}>Indépendant/saisonnier</option>
+                                                <option value="Consultant" {% if annonce.type_contrat == 'Consultant' %}selected{% endif %}>Consultant</option>
+                                                <option value="emploie" {% if annonce.type_contrat == 'emploie' %}selected{% endif %}>Pré-emploie</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="nombre_postes" class="block text-sm text-gray-500">Nombre de postes</label>
+                                            <input type="number" id="nombre_postes" name="nombre_postes" value="{{ annonce.nombre_postes }}" min="1" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary-600 focus:border-primary-600" required>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm text-gray-500">Date de publication</p>
+                                            <p class="font-medium">{{ annonce.date_publication|date:"d/m/Y" }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h2 class="text-lg font-semibold mb-4">Options</h2>
+                                    <div class="space-y-3">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" name="matching_ia" id="matching_ia" {% if annonce.matching_ia %}checked{% endif %} class="mr-3 h-5 w-5 rounded border-gray-300 text-primary-600 focus:ring-primary-600">
+                                            <label for="matching_ia" class="text-gray-700">Matching IA</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" name="anonyme" id="anonyme" {% if annonce.anonyme %}checked{% endif %} class="mr-3 h-5 w-5 rounded border-gray-300 text-primary-600 focus:ring-primary-600">
+                                            <label for="anonyme" class="text-gray-700">Anonyme</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section Candidatures -->
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <h2 class="text-lg font-semibold mb-4">Candidatures ({{ annonce.candidatures.count }})</h2>
+                            
+                            <!-- Zone des résultats d'évaluation -->
+                            <div id="evaluationResults" class="hidden mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                <div class="flex justify-between items-center mb-3">
+                                    <h3 class="font-semibold text-lg">Résultats de l'évaluation</h3>
+                                    <button onclick="document.getElementById('evaluationResults').classList.add('hidden')" class="text-gray-500 hover:text-gray-700">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div id="resultsContent"></div>
+                            </div>
+                            
+                            {% if annonce.candidatures.all %}
+                                <div class="space-y-4">
+                                    {% for candidature in annonce.candidatures.all %}
+                                    <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h3 class="font-medium">{{ candidature.candidat.prenom }} {{ candidature.candidat.nom }}</h3>
+                                                <p class="text-sm text-gray-500">{{ candidature.candidat.email }}</p>
+                                            </div>
+                                            <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">{{ candidature.date_postulation|date:"d/m/Y" }}</span>
+                                        </div>
+                                        <div class="mt-3">
+                                            <a href="{% url 'recruteur:detail_candidature' candidature.id %}" 
+                                            class="text-sm text-primary-600 hover:underline">
+                                             Voir le profil
+                                         </a>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="text-center py-8">
+                                    <i class="fas fa-users text-gray-300 text-4xl mb-3"></i>
+                                    <p class="text-gray-500">Aucune candidature pour le moment</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Gestion du menu profil
+        const profileBtn = document.getElementById('profileBtn');
+        const profileMenu = document.getElementById('profileMenu');
+    
+        profileBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            profileMenu.classList.toggle('active');
+            this.querySelector('.fa-chevron-down').classList.toggle('rotate-180');
+        });
+    
+        document.addEventListener('click', function() {
+            profileMenu.classList.remove('active');
+            profileBtn.querySelector('.fa-chevron-down').classList.remove('rotate-180');
+        });
+    
+        profileMenu.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+    
+        // Gestion de la modal de suppression
+        const deleteModal = document.getElementById('deleteModal');
+        const cancelDelete = document.getElementById('cancelDelete');
+    
+        function openDeleteModal() {
+            deleteModal.classList.add('active');
+        }
+    
+        function closeDeleteModal() {
+            deleteModal.classList.remove('active');
+        }
+    
+        cancelDelete.addEventListener('click', closeDeleteModal);
+    
+        // Fermer la modal en cliquant à l'extérieur
+        deleteModal.addEventListener('click', function(e) {
+            if (e.target === deleteModal) {
+                closeDeleteModal();
+            }
+        });
+    
+        // Évaluation intelligente des candidatures
+        function evaluateCandidates() {
+            const evaluationResults = document.getElementById('evaluationResults');
+            const resultsContent = document.getElementById('resultsContent');
+            
+            // Afficher l'indicateur de chargement
+            resultsContent.innerHTML = `
+                <div class="flex items-center justify-center py-8">
+                    <i class="fas fa-spinner fa-spin text-2xl text-primary-600 mr-3"></i>
+                    <div>
+                        <p class="font-medium">Analyse des candidatures en cours</p>
+                        <p class="text-sm text-gray-500">Cette opération peut prendre quelques secondes...</p>
+                    </div>
+                </div>
+            `;
+            evaluationResults.classList.remove('hidden');
+
+            // Appel AJAX au backend
+            fetch(`/recruteur/evaluate_candidates/{{ annonce.id }}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Erreur réseau');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    let html = `
+                        <div class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                            <h3 class="text-lg font-semibold text-blue-800 mb-4">Synthèse des résultats</h3>
+                            <div class="grid grid-cols-3 gap-4 mb-4">
+                                <div class="bg-white p-4 rounded-lg shadow-sm">
+                                    <p class="text-sm text-gray-500">Candidats analysés</p>
+                                    <p class="text-2xl font-bold">${data.stats.total_candidats}</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm">
+                                    <p class="text-sm text-gray-500">Score moyen</p>
+                                    <p class="text-2xl font-bold">${Math.round(data.stats.average_score)}/100</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm">
+                                    <p class="text-sm text-gray-500">Top score</p>
+                                    <p class="text-2xl font-bold text-green-600">${data.stats.top_score}/100</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+                            <h3 class="text-lg font-semibold text-green-800 mb-3">Top 3 des candidats</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                ${data.results.slice(0, 3).map((candidate, index) => `
+                                    <div class="bg-white p-4 rounded-lg border-2 ${candidate.score === data.stats.top_score ? 'border-green-300' : 'border-gray-200'}">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <div class="flex items-center">
+                                                <span class="text-lg font-bold mr-2">#${index + 1}</span>
+                                                <span class="font-medium">${candidate.candidat}</span>
+                                            </div>
+                                            ${candidate.score === data.stats.top_score ? 
+                                                '<span class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded-full">Top Match ★</span>' : 
+                                                ''}
+                                        </div>
+                                        <p class="text-sm text-gray-500 truncate">${candidate.email}</p>
+                                        <div class="mt-3 flex items-center justify-between">
+                                            <span class="px-3 py-1 rounded-full text-sm font-medium 
+                                                ${candidate.score > 85 ? 'bg-green-100 text-green-800' :
+                                                  candidate.score > 70 ? 'bg-blue-100 text-blue-800' :
+                                                  'bg-yellow-100 text-yellow-800'}">
+                                                ${candidate.score}/100
+                                            </span>
+                                            <a href="/recruteur/candidatures/${candidate.id}/" 
+                                               class="text-primary-600 hover:text-primary-800 text-sm">
+                                                <i class="fas fa-arrow-right"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h4 class="text-lg font-semibold">Détail de toutes les candidatures</h4>
+                    `;
+
+                    // Génération des résultats détaillés
+                    data.results.forEach(candidate => {
+                        const scoreColor = candidate.score > 85 ? 'bg-green-100 text-green-800' :
+                                          candidate.score > 70 ? 'bg-blue-100 text-blue-800' :
+                                          candidate.score > 55 ? 'bg-yellow-100 text-yellow-800' :
+                                          'bg-red-100 text-red-800';
+                        
+                        html += `
+                            <div class="border ${candidate.score === data.stats.top_score ? 'border-2 border-green-500' : 'border-gray-200'} rounded-lg overflow-hidden">
+                                <div class="bg-gray-50 p-4 border-b flex justify-between items-center">
+                                    <div>
+                                        <h3 class="font-semibold">${candidate.candidat}
+                                            ${candidate.score === data.stats.top_score ? 
+                                                '<span class="ml-2 px-2 py-1 text-xs bg-green-100 text-green-800 rounded-full">Top Match ★</span>' : 
+                                                ''}
+                                        </h3>
+                                        <p class="text-sm text-gray-500">${candidate.email}</p>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="px-3 py-1 rounded-full text-sm font-medium ${scoreColor}">
+                                            Score: ${candidate.score}/100
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <div class="p-4 border-t border-gray-100">
+                                    <a href="/recruteur/candidatures/${candidate.id}/" 
+                                       class="text-primary-600 hover:text-primary-800 text-sm font-medium">
+                                        <i class="fas fa-eye mr-2"></i>Voir le profil complet
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += `</div>`;
+                    resultsContent.innerHTML = html;
+                    evaluationResults.scrollIntoView({ behavior: 'smooth' });
+
+                } else {
+                    // Gestion des erreurs métier
+                    resultsContent.innerHTML = `
+                        <div class="p-4 bg-red-50 border border-red-200 rounded-lg">
+                            <h3 class="font-semibold text-red-800 mb-2">Erreur d'évaluation</h3>
+                            <p class="text-red-700">${data.message || 'Une erreur est survenue lors de l\'évaluation'}</p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                // Gestion des erreurs techniques
+                resultsContent.innerHTML = `
+                    <div class="p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <h3 class="font-semibold text-red-800 mb-2">Erreur technique</h3>
+                        <p class="text-red-700">Une erreur est survenue lors de l'analyse: ${error.message}</p>
+                    </div>
+                `;
+                console.error('Erreur:', error);
+            });
+        }
+
+        // Initialiser les interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Fonction pour mettre à jour les scores et les badges
+            function updateScore(sliderId, scoreValueId, badgeId, hiddenInputId) {
+                const slider = document.getElementById(sliderId);
+                const scoreValue = document.getElementById(scoreValueId);
+                const badge = document.getElementById(badgeId);
+                const hiddenInput = document.getElementById(hiddenInputId);
+
+                slider.addEventListener('input', function() {
+                    const value = this.value;
+                    scoreValue.textContent = value + '%';
+                    badge.textContent = value + '%';
+                    hiddenInput.value = value;
+                    
+                    // Mise à jour de la couleur du badge
+                    badge.className = 'score-badge ' + 
+                        (value >= 80 ? 'bg-green-100 text-green-800' : 
+                         value >= 50 ? 'bg-yellow-100 text-yellow-800' : 
+                         'bg-red-100 text-red-800');
+                });
+            }
+
+            // Initialiser les écouteurs d'événements pour les deux sliders
+            updateScore('experience-slider', 'experience-score-value', 'experience-badge', 'experience_score');
+            updateScore('niveau-etude-slider', 'niveau-etude-score-value', 'niveau-etude-badge', 'niveau_etude_score');
+        });
+        // Initialiser les interactions
+document.addEventListener('DOMContentLoaded', function() {
+    // Fonction pour mettre à jour les scores et les badges
+    function updateScore(sliderId, scoreValueId, badgeId, hiddenInputId) {
+        const slider = document.getElementById(sliderId);
+        const scoreValue = document.getElementById(scoreValueId);
+        const badge = document.getElementById(badgeId);
+        const hiddenInput = document.getElementById(hiddenInputId);
+
+        slider.addEventListener('input', function() {
+            const value = this.value;
+            scoreValue.textContent = value + '%';
+            badge.textContent = value + '%';
+            hiddenInput.value = value;
+            
+            // Mise à jour de la couleur du badge
+            badge.className = 'score-badge ' + 
+                (value >= 80 ? 'bg-green-100 text-green-800' : 
+                 value >= 50 ? 'bg-yellow-100 text-yellow-800' : 
+                 'bg-red-100 text-red-800');
+        });
+    }
+
+    // Initialiser les écouteurs d'événements pour tous les sliders
+    updateScore('experience-slider', 'experience-score-value', 'experience-badge', 'experience_score');
+    updateScore('niveau-etude-slider', 'niveau-etude-score-value', 'niveau-etude-badge', 'niveau_etude_score');
+    updateScore('lieu-slider', 'lieu-score-value', 'lieu-badge', 'lieu_score');
+    updateScore('langue-slider', 'langue-score-value', 'langue-badge', 'langue_score');
+    updateScore('permis-slider', 'permis-score-value', 'permis-badge', 'permis_score');
+});
+    </script>
+</body>
+</html>

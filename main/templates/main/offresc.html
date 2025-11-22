@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Offres d'emploi | RecruNet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            600: '#2563EB',
+                            700: '#1D4ED8'
+                        },
+                        secondary: {
+                            50: '#F8FAFC'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .select-arrow {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+        }
+        
+        .job-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .filter-tag {
+            transition: all 0.2s ease;
+        }
+        
+        .filter-tag:hover {
+            background-color: #EFF6FF;
+            color: #2563EB;
+        }
+    </style>
+</head>
+<body class="bg-secondary-50">
+    <header class="sticky top-0 z-50 bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="/" class="flex items-center space-x-2">
+                <span class="text-2xl font-bold text-blue-600">recru<span class="text-gray-800">Net.</span></span>
+            </a>
+            
+            <!-- Mobile menu button - visible only on small screens -->
+            <button id="mobile-menu-button" class="md:hidden text-gray-700 focus:outline-none" aria-label="Toggle menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+            
+        
+    <script>
+        // Toggle mobile menu
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+            
+            // Toggle aria-expanded attribute
+            const isExpanded = this.getAttribute('aria-expanded') === 'true';
+            this.setAttribute('aria-expanded', !isExpanded);
+        });
+    </script>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+        <!-- Search Bar -->
+        <div class="bg-white rounded-xl shadow-sm p-4 mb-6">
+            <form method="get" action="{% url 'offresc' %}">
+                <div class="flex flex-col md:flex-row gap-3">
+                    <div class="flex-1 relative">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent" 
+                               placeholder="Rechercher par mots-clés, localisation..." 
+                               type="text" 
+                               name="search" 
+                               value="{{ search_query }}"/>
+                    </div>
+                    <button type="submit" class="px-4 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition whitespace-nowrap">
+                        <i class="fas fa-search mr-2"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-6">
+            <!-- Filters Sidebar -->
+            <aside class="w-full lg:w-1/4">
+                <div class="bg-white rounded-xl shadow-sm p-6 sticky top-6">
+                    <form method="get" action="{% url 'off' %}">
+                        <input type="hidden" name="search" value="{{ search_query }}">
+                        
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-semibold">Filtres</h2>
+                            <a href="{% url 'off' %}" class="text-primary-600 text-sm">Réinitialiser</a>
+                        </div>
+                        
+                        <div class="space-y-5">
+                            <!-- Expérience -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Expérience</label>
+                                <div class="relative">
+                                    <select name="experience" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent appearance-none bg-white" onchange="this.form.submit()">
+                                        <option value="">Tous les niveaux</option>
+                                        <option value="a" {% if request.GET.experience == 'a' %}selected{% endif %}>Moins d'un an</option>
+                                        <option value="b" {% if request.GET.experience == 'b' %}selected{% endif %}>1 à 2 ans</option>
+                                        <option value="c" {% if request.GET.experience == 'c' %}selected{% endif %}>3 à 5 ans</option>
+                                        <option value="d" {% if request.GET.experience == 'd' %}selected{% endif %}>6 à 10 ans</option>
+                                        <option value="e" {% if request.GET.experience == 'e' %}selected{% endif %}>Plus de 10 ans</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Type de contrat -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Type de contrat</label>
+                                <div class="relative">
+                                    <select name="type_contrat" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent appearance-none bg-white" onchange="this.form.submit()">
+                                        <option value="">Tous les types</option>
+                                        <option value="CDI" {% if request.GET.type_contrat == 'CDI' %}selected{% endif %}>CDI</option>
+                                        <option value="CDD" {% if request.GET.type_contrat == 'CDD' %}selected{% endif %}>CDD ou Mission</option>
+                                        <option value="Stage" {% if request.GET.type_contrat == 'Stage' %}selected{% endif %}>Stage - Temps Partiel</option>
+                                        <option value="indépendant" {% if request.GET.type_contrat == 'indépendant' %}selected{% endif %}>Indépendant/saisonnier</option>
+                                        <option value="Consultant" {% if request.GET.type_contrat == 'Consultant' %}selected{% endif %}>Consultant</option>
+                                        <option value="emploie" {% if request.GET.type_contrat == 'emploie' %}selected{% endif %}>Pré-emploie</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Niveau de poste -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Niveau de poste</label>
+                                <div class="relative">
+                                    <select name="niveau_poste" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent appearance-none bg-white" onchange="this.form.submit()">
+                                        <option value="">Tous les niveaux</option>
+                                        <option value="1" {% if request.GET.niveau_poste == '1' %}selected{% endif %}>Débutant/junior</option>
+                                        <option value="2" {% if request.GET.niveau_poste == '2' %}selected{% endif %}>Responsable d'équipe</option>
+                                        <option value="3" {% if request.GET.niveau_poste == '3' %}selected{% endif %}>Cadre dirigeant</option>
+                                        <option value="4" {% if request.GET.niveau_poste == '4' %}selected{% endif %}>Stagiaire, Etudiant</option>
+                                        <option value="5" {% if request.GET.niveau_poste == '5' %}selected{% endif %}>Manager</option>
+                                        <option value="6" {% if request.GET.niveau_poste == '6' %}selected{% endif %}>Expérimenté</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Niveau de formation -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Niveau de formation</label>
+                                <div class="relative">
+                                    <select name="niveau_etude" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent appearance-none bg-white" onchange="this.form.submit()">
+                                        <option value="">Tous les niveaux</option>
+                                        <option value="s" {% if request.GET.niveau_etude == 's' %}selected{% endif %}>Niveau secondaire</option>
+                                        <option value="t" {% if request.GET.niveau_etude == 't' %}selected{% endif %}>Niveau terminal</option>
+                                        <option value="l" {% if request.GET.niveau_etude == 'l' %}selected{% endif %}>Licence (Lmd), Bac+3</option>
+                                        <option value="m1" {% if request.GET.niveau_etude == 'm1' %}selected{% endif %}>Master, Bac+4</option>
+                                        <option value="m2" {% if request.GET.niveau_etude == 'm2' %}selected{% endif %}>Master 2, Bac+5</option>
+                                        <option value="d" {% if request.GET.niveau_etude == 'd' %}selected{% endif %}>Doctorat, Bac+6</option>
+                                        <option value="n" {% if request.GET.niveau_etude == 'n' %}selected{% endif %}>Non diplômé</option>
+                                        <option value="u" {% if request.GET.niveau_etude == 'u' %}selected{% endif %}>Universitaire sans diplôme</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </aside>
+            
+            <!-- Job Listings -->
+            <section class="w-full lg:w-3/4">
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <!-- Job List Header -->
+                    <div class="p-4 border-b">
+                        <div class="flex flex-col md:flex-row justify-between items-center">
+                            <h2 class="text-lg font-semibold mb-2 md:mb-0">{{ count_total }} offres d'emploi trouvées</h2>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 bg-primary-600 text-white rounded-md text-sm">Toutes</button>
+                                <button class="px-3 py-1 border border-gray-300 rounded-md text-sm hover:bg-gray-50">
+                                    <i class="fas fa-thumbtack mr-1"></i> Pour toi
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Job Cards -->
+                    <div class="divide-y divide-gray-200">
+                        {% for annonce in page_obj %}
+                        <a href="{% url 'postuler' annonce.id %}" class="block job-card p-4 hover:bg-gray-50 transition cursor-pointer">
+                            <div class="flex items-start space-x-4">
+                                <img alt="Company logo" class="h-14 w-14 rounded-lg object-cover" src="https://storage.googleapis.com/a1aa/image/9Hr7P2WXgiva7LAXP_2Q85yrXiMMOTNlUpPgoAWFyOA.jpg"/>
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-start">
+                                        <h3 class="text-lg font-semibold text-gray-900">{{ annonce.titre }}</h3>
+                                        {% if forloop.counter <= 3 %}
+                                        <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">Nouveau</span>
+                                        {% endif %}
+                                    </div>
+                                    <p class="text-primary-600 font-medium">
+                                        {% if annonce.anonyme %}
+                                        Entreprise anonyme
+                                        {% else %}
+                                        {{ annonce.recruteur.entreprise|default:"Entreprise" }}
+                                        {% endif %}
+                                    </p>
+                                    <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500">
+                                        <span><i class="fas fa-map-marker-alt mr-1"></i> {{ annonce.lieu }}</span>
+                                        <span><i class="fas fa-briefcase mr-1"></i> {{ annonce.get_type_contrat_display }}</span>
+                                        <span><i class="fas fa-clock mr-1"></i> Publié {{ annonce.date_creation|timesince }} ago</span>
+                                        <span><i class="fas fa-star mr-1"></i> {{ annonce.get_experience_display }}</span>
+                                    </div>
+                                    <div class="mt-3 flex flex-wrap gap-2">
+                                        <span class="filter-tag px-2 py-1 bg-gray-100 text-gray-800 rounded-full text-xs">{{ annonce.metier }}</span>
+                                        {% if annonce.type_lieu == 'a-distance' %}
+                                        <span class="filter-tag px-2 py-1 bg-gray-100 text-gray-800 rounded-full text-xs">Télétravail</span>
+                                        {% elif annonce.type_lieu == 'hybride' %}
+                                        <span class="filter-tag px-2 py-1 bg-gray-100 text-gray-800 rounded-full text-xs">Hybride</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="text-primary-600 hover:text-primary-700">
+                                    <i class="fas fa-chevron-right"></i>
+                                </div>
+                            </div>
+                        </a>
+                        {% empty %}
+                        <div class="p-8 text-center">
+                            <p class="text-gray-500">Aucune offre d'emploi ne correspond à vos critères de recherche.</p>
+                            <a href="{% url 'off' %}" class="mt-4 inline-block px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700">
+                                Réinitialiser les filtres
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if page_obj.paginator.num_pages > 1 %}
+                    <div class="p-4 border-t">
+                        <div class="flex justify-between items-center">
+                            {% if page_obj.has_previous %}
+                            <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if request.GET.experience %}&experience={{ request.GET.experience }}{% endif %}{% if request.GET.type_contrat %}&type_contrat={{ request.GET.type_contrat }}{% endif %}{% if request.GET.niveau_poste %}&niveau_poste={{ request.GET.niveau_poste }}{% endif %}{% if request.GET.niveau_etude %}&niveau_etude={{ request.GET.niveau_etude }}{% endif %}" class="px-4 py-2 border border-gray-300 rounded-md text-sm hover:bg-gray-50">
+                                <i class="fas fa-chevron-left mr-2"></i> Précédent
+                            </a>
+                            {% else %}
+                            <span class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-400 cursor-not-allowed">
+                                <i class="fas fa-chevron-left mr-2"></i> Précédent
+                            </span>
+                            {% endif %}
+                            
+                            <div class="flex space-x-1">
+                                {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                <span class="w-10 h-10 flex items-center justify-center rounded-md bg-primary-600 text-white text-sm">{{ num }}</span>
+                                {% else %}
+                                <a href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if request.GET.experience %}&experience={{ request.GET.experience }}{% endif %}{% if request.GET.type_contrat %}&type_contrat={{ request.GET.type_contrat }}{% endif %}{% if request.GET.niveau_poste %}&niveau_poste={{ request.GET.niveau_poste }}{% endif %}{% if request.GET.niveau_etude %}&niveau_etude={{ request.GET.niveau_etude }}{% endif %}" class="w-10 h-10 flex items-center justify-center rounded-md border border-gray-300 text-sm hover:bg-gray-50">{{ num }}</a>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                            
+                            {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if request.GET.experience %}&experience={{ request.GET.experience }}{% endif %}{% if request.GET.type_contrat %}&type_contrat={{ request.GET.type_contrat }}{% endif %}{% if request.GET.niveau_poste %}&niveau_poste={{ request.GET.niveau_poste }}{% endif %}{% if request.GET.niveau_etude %}&niveau_etude={{ request.GET.niveau_etude }}{% endif %}" class="px-4 py-2 border border-gray-300 rounded-md text-sm hover:bg-gray-50">
+                                Suivant <i class="fas fa-chevron-right ml-2"></i>
+                            </a>
+                            {% else %}
+                            <span class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-400 cursor-not-allowed">
+                                Suivant <i class="fas fa-chevron-right ml-2"></i>
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Email Alerts -->
+                <div class="mt-6 bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex flex-col md:flex-row justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-semibold mb-1">Recevez des offres par email</h3>
+                            <p class="text-gray-600">Créez une alerte et soyez le premier à postuler</p>
+                        </div>
+                        <button class="mt-4 md:mt-0 px-6 py-3 bg-white border border-primary-600 text-primary-600 rounded-lg hover:bg-primary-50 transition">
+                            <i class="fas fa-bell mr-2"></i> Créer une alerte
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

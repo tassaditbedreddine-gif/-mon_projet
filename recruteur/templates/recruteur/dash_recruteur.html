@@ -1,0 +1,402 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Tableau de bord | RecruNet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            600: '#2563EB',
+                            700: '#1D4ED8'
+                        },
+                        secondary: {
+                            50: '#F8FAFC'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    
+    <style>
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .profile-menu {
+            transition: all 0.2s ease;
+            opacity: 0;
+            transform: translateY(10px);
+            visibility: hidden;
+        }
+        
+        .profile-menu.active {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+        
+        .empty-state {
+            background: radial-gradient(circle, rgba(241,245,249,1) 0%, rgba(255,255,255,1) 100%);
+        }
+        
+        .table-row-hover:hover {
+            background-color: #f9fafb;
+        }
+        
+        .rotate-180 {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar w-64 bg-white shadow-md flex-shrink-0">
+            <div class="p-6 flex flex-col h-full">
+                <a href="#" class="text-primary-600 text-2xl font-bold mb-10">recru<span class="text-gray-800">Net.</span></a>
+                
+                <a href="{% url 'recruteur:poste' %}" class="w-full bg-primary-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-primary-700 mb-8 text-center transition-all duration-200 flex items-center justify-center">
+                    <i class="fas fa-plus mr-2"></i> Créer une annonce
+                </a>
+                
+                <nav class="flex-1">
+                    <ul class="space-y-3">
+                        <li>
+                            <a class="flex items-center py-2 px-3 rounded-lg 
+                                {% if request.path == '/recruteur/dashboard/' or request.path == '/recruteur/dashboardr/' %} 
+                                    bg-primary-50 text-primary-700 font-semibold
+                                {% else %} 
+                                    text-gray-600 hover:bg-gray-100 
+                                {% endif %}" 
+                                href="{% url 'recruteur:dashboardr' %}">
+                                <i class="fas fa-home mr-3 w-5 text-center"></i>
+                                <span>Accueil</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="flex items-center py-2 px-3 rounded-lg 
+                                {% if request.path == '/recruteur/annonces/' or '/candidatures/' in request.path %} 
+                                    bg-primary-50 text-primary-700 font-semibold
+                                {% else %} 
+                                    text-gray-600 hover:bg-gray-100 
+                                {% endif %}" 
+                                href="{% url 'recruteur:annonces' %}">
+                                <i class="fas fa-bullhorn mr-3 w-5 text-center"></i>
+                                <span>Annonces</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="flex items-center py-2 px-3 rounded-lg 
+                                {% if request.path == '/recruteur/parametre/' %} 
+                                    bg-primary-50 text-primary-700 font-semibold
+                                {% else %} 
+                                    text-gray-600 hover:bg-gray-100 
+                                {% endif %}" 
+                                href="{% url 'recruteur:parametre' %}">
+                                <i class="fas fa-cog mr-3 w-5 text-center"></i>
+                                <span>Paramètres</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                
+                <div class="mt-auto pt-4 border-t border-gray-200">
+                    <div class="text-xs text-gray-500">
+                        © 2023 RecruNet<br>Tous droits réservés
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="bg-white shadow-sm z-10">
+                <div class="flex justify-between items-center p-6">
+                    <h1 class="text-2xl font-semibold text-gray-900">
+                        Bonjour, <span class="font-bold">{{ recruteur.nom }} {{ recruteur.prenom }}</span>
+                    </h1>
+
+                    <!-- Profil avec menu déroulant -->
+                    <div class="relative">
+                        <button id="profileBtn" class="flex items-center space-x-2 text-gray-700 hover:text-primary-600">
+                            <div class="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center text-primary-600">
+                                <i class="fas fa-user text-lg"></i>
+                            </div>
+                            <span class="font-medium">{{ recruteur.prenom }}</span>
+                            <i class="fas fa-chevron-down text-xs transition-transform duration-200"></i>
+                        </button>
+
+                        <div id="profileMenu" class="profile-menu absolute right-0 mt-2 w-64 bg-white shadow-lg rounded-lg overflow-hidden z-50">
+                            <div class="p-4 border-b">
+                                <p class="font-semibold text-gray-900">{{ recruteur.prenom }} {{ recruteur.nom }}</p>
+                                <p class="text-sm text-gray-500 truncate">{{ recruteur.email }}</p>
+                            </div>
+                            <ul>
+                                <li class="border-b border-gray-100 last:border-b-0">
+                                    <a href="{% url 'recruteur:parametre' %}" class="flex items-center p-3 text-gray-700 hover:bg-gray-50 transition">
+                                        <i class="fas fa-user mr-3 text-gray-400 w-5 text-center"></i>
+                                        <span>Compte personnel</span>
+                                    </a>
+                                </li>
+                                <li class="border-b border-gray-100 last:border-b-0">
+                                    <a href="{% url 'accueil' %}" class="flex items-center p-3 text-red-600 hover:bg-red-50 transition">
+                                        <i class="fas fa-sign-out-alt mr-3 text-red-400 w-5 text-center"></i>
+                                        <span>Se déconnecter</span>
+                                    </a>
+                                </li>
+                            </ul>
+                            <div class="p-3 border-t border-gray-100 flex justify-between bg-gray-50">
+                                <button class="text-sm font-medium text-primary-600">Français</button>
+                                <button class="text-sm text-gray-500 hover:text-gray-700">English</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6 bg-secondary-50">
+                <div class="max-w-7xl mx-auto">
+                    <div class="mb-8">
+                        <h2 class="text-xl font-semibold text-gray-900 mb-2">Tableau de bord</h2>
+                        <p class="text-gray-600">
+                            Les résultats affichés regroupent les performances et candidatures des 3 derniers mois.
+                        </p>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="stat-card bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                            <a href="?show_all=true" class="block">
+                                <div class="flex items-center mb-3">
+                                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                                        <i class="fas fa-user text-blue-600"></i>
+                                    </div>
+                                    <span class="text-gray-600 font-medium">Total des candidatures</span>
+                                </div>
+                                <p class="text-3xl font-semibold text-gray-900">{{ total_candidatures }}</p>
+                                <p class="text-xs text-gray-500 mt-1">Depuis le début</p>
+                            </a>
+                        </div>
+                        <div class="stat-card bg-white p-5 rounded-xl shadow-sm border border-green-200">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-user-plus text-green-600"></i>
+                                </div>
+                                <span class="text-gray-600 font-medium">Nouvelles</span>
+                            </div>
+                            <p class="text-3xl font-semibold text-gray-900">{{ nouvelles_candidatures }}</p>
+                            <p class="text-xs text-gray-500 mt-1">7 derniers jours</p>
+                        </div>
+                        
+                        <div class="stat-card bg-white p-5 rounded-xl shadow-sm border border-purple-200">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-user-check text-purple-600"></i>
+                                </div>
+                                <span class="text-gray-600 font-medium">Pertinentes</span>
+                            </div>
+                            <p class="text-3xl font-semibold text-gray-900">{{ candidatures_pertinentes }}</p>
+                                <p class="text-xs text-gray-500 mt-1">En cours d'évaluation</p>
+                        </div>
+                        
+                        <div class="stat-card bg-white p-5 rounded-xl shadow-sm border border-red-200">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-user-clock text-red-600"></i>
+                                </div>
+                                <span class="text-gray-600 font-medium">En traitement</span>
+                            </div>
+                            <p class="text-3xl font-semibold text-gray-900">{{ candidatures_traitement }}</p>
+                            <p class="text-xs text-gray-500 mt-1">En attente de revue</p>
+                        </div>
+                    </div>
+
+                    <!-- Section des candidatures -->
+                    <div id="candidaturesSection" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
+                        <!-- Search and Filters -->
+                        <div class="mb-6">
+                            <form method="get" class="flex items-center space-x-4">
+                                <div class="flex-1">
+                                    <div class="relative">
+                                        <input type="text" name="search" placeholder="Rechercher par nom, prénom ou annonce..." 
+                                               value="{{ search_query }}"
+                                               class="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <div class="absolute left-3 top-2.5 text-gray-400">
+                                            <i class="fas fa-search"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 transition">
+                                    <i class="fas fa-filter mr-2"></i>Filtrer
+                                </button>
+                                {% if request.GET.show_all %}
+                                    <a href="{% url 'recruteur:dashboardr' %}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
+                                        <i class="fas fa-times mr-2"></i>Annuler filtre
+                                    </a>
+                                {% endif %}
+                            </form>
+                        </div>
+
+                        <!-- Stats Cards -->
+                        
+
+                        <!-- Candidatures Table -->
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Candidat</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Annonce</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    {% for candidature in candidatures %}
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="flex-shrink-0 h-10 w-10">
+                                                    {% if candidature.candidat.photo_profil %}
+                                                        <img class="h-10 w-10 rounded-full" src="{{ candidature.candidat.photo_profil.url }}" alt="">
+                                                    {% else %}
+                                                        <div class="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
+                                                            <i class="fas fa-user text-gray-400"></i>
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="ml-4">
+                                                    <div class="text-sm font-medium text-gray-900">
+                                                        {{ candidature.candidat.prenom }} {{ candidature.candidat.nom }}
+                                                    </div>
+                                                    <div class="text-sm text-gray-500">{{ candidature.candidat.email }}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm text-gray-900">{{ candidature.annonce.titre }}</div>
+                                            <div class="text-sm text-gray-500">{{ candidature.annonce.metier }}</div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {{ candidature.date_postulation|date:"d/m/Y" }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                                {% if candidature.statut == 'acceptee' %}bg-green-100 text-green-800
+                                                {% elif candidature.statut == 'refusee' %}bg-red-100 text-red-800
+                                                {% elif candidature.statut == 'en_revue' %}bg-blue-100 text-blue-800
+                                                {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                                {{ candidature.get_statut_display }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <a href="{% url 'recruteur:detail_candidature' candidature.id %}" class="text-primary-600 hover:text-primary-900 mr-3">Voir</a>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="px-6 py-4 text-center text-gray-500">
+                                            Aucune candidature trouvée.
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if page_obj %}
+                        <div class="flex items-center justify-between mt-6">
+                            <div class="text-sm text-gray-500">
+                                Affichage de {{ page_obj.start_index }} à {{ page_obj.end_index }} sur {{ paginator.count }} candidatures
+                            </div>
+                            <div class="flex space-x-2">
+                                {% if page_obj.has_previous %}
+                                    <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.show_all %}&show_all=true{% endif %}" 
+                                       class="px-3 py-1 border rounded text-gray-700 hover:bg-gray-50">
+                                        <i class="fas fa-chevron-left mr-1"></i> Précédent
+                                    </a>
+                                {% endif %}
+                                
+                                {% for num in page_obj.paginator.page_range %}
+                                    {% if page_obj.number == num %}
+                                        <span class="px-3 py-1 border rounded bg-primary-600 text-white">{{ num }}</span>
+                                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                        <a href="?page={{ num }}{% if request.GET.show_all %}&show_all=true{% endif %}" 
+                                           class="px-3 py-1 border rounded text-gray-700 hover:bg-gray-50">
+                                            {{ num }}
+                                        </a>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if page_obj.has_next %}
+                                    <a href="?page={{ page_obj.next_page_number }}{% if request.GET.show_all %}&show_all=true{% endif %}" 
+                                       class="px-3 py-1 border rounded text-gray-700 hover:bg-gray-50">
+                                        Suivant <i class="fas fa-chevron-right ml-1"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script>
+        // Gestion du menu profil
+        const profileBtn = document.getElementById('profileBtn');
+        const profileMenu = document.getElementById('profileMenu');
+        
+        profileBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            profileMenu.classList.toggle('active');
+            this.querySelector('.fa-chevron-down').classList.toggle('rotate-180');
+        });
+        
+        document.addEventListener('click', function() {
+            profileMenu.classList.remove('active');
+            profileBtn.querySelector('.fa-chevron-down').classList.remove('rotate-180');
+        });
+        
+        // Empêcher la fermeture quand on clique dans le menu
+        profileMenu.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+        
+        // Scroll automatique vers la section des candidatures si le paramètre show_all est présent
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('show_all')) {
+                document.getElementById('candidaturesSection').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    </script>
+</body>
+</html>

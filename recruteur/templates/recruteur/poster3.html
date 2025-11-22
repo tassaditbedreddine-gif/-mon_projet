@@ -1,0 +1,265 @@
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publier votre annonce</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script>
+        function chargerDonnees() {
+            const etape1Data = JSON.parse(localStorage.getItem('etape1Data'));
+            const etape2Data = JSON.parse(localStorage.getItem('etape2Data'));
+            
+            if (etape1Data) {
+                document.getElementById('titre-poste').textContent = etape1Data.titre;
+                document.getElementById('metier').textContent = etape1Data.metier;
+                document.getElementById('lieu').textContent = etape1Data.lieu;
+                document.getElementById('type-lieu').textContent = 
+                    etape1Data.typeLieu === 'sur-site' ? 'Sur Site' : 
+                    etape1Data.typeLieu === 'hybride' ? 'Hybride' : 'À distance';
+                document.getElementById('experience').textContent = getExperienceText(etape1Data.experience);
+                document.getElementById('experience-score').textContent = etape1Data.experienceScore || '50';
+                document.getElementById('niveau-poste').textContent = getNiveauPosteText(etape1Data.niveauPoste);
+                document.getElementById('niveau-etude').textContent = getNiveauEtudeText(etape1Data.niveauEtude);
+                document.getElementById('niveau-etude-score').textContent = etape1Data.niveauEtudeScore || '50';
+            }
+            
+            if (etape2Data) {
+                document.getElementById('type-contrat').textContent = getContratText(etape2Data.typeContrat);
+                document.getElementById('nombre-postes').textContent = etape2Data.nombrePostes;
+                document.getElementById('description-poste').textContent = etape2Data.description;
+                document.getElementById('permis-requis').textContent = etape2Data.permisRequise || 'Aucun';
+                document.getElementById('lieu-travail').textContent = etape2Data.lieuTravail || 'Non spécifié';
+                document.getElementById('langue-requise').textContent = etape2Data.langueRequise || 'Français';
+            }
+        }
+        
+        function getExperienceText(value) {
+            const experiences = {
+                'a': 'moins d\'un an',
+                'b': '1-2 ans',
+                'c': '3-5 ans',
+                'd': '6-10 ans',
+                'e': '>10 ans'
+            };
+            return experiences[value] || value;
+        }
+        
+        function getNiveauPosteText(value) {
+            const niveaux = {
+                '1': 'Débutant/junior',
+                '2': 'Responsable équipe',
+                '3': 'Cadre dirigeant',
+                '4': 'Stagiaire/Etudiant',
+                '5': 'Manager',
+                '6': 'Expérimenté'
+            };
+            return niveaux[value] || value;
+        }
+        
+        function getNiveauEtudeText(value) {
+            const niveaux = {
+                's': 'Secondaire',
+                't': 'Terminal',
+                'l': 'Licence (Bac+3)',
+                'm1': 'Master (Bac+4)',
+                'm2': 'Master 2 (Bac+5)',
+                'd': 'Doctorat (Bac+6)',
+                'n': 'Non diplômé',
+                'u': 'Universitaire sans diplôme'
+            };
+            return niveaux[value] || value;
+        }
+
+        function getContratText(value) {
+            const contrats = {
+                'CDI': 'CDI',
+                'CDD': 'CDD ou Mission',
+                'Stage': 'Stage - Temps Partiel',
+                'indépendant': 'Indépendant/saisonnier',
+                'Consultant': 'Consultant',
+                'emploie': 'Pré-emploi'
+            };
+            return contrats[value] || value;
+        }
+        
+        function retourEtape2() {
+            window.location.href = "/recruteur/postee/";
+        }
+        
+        function afficherMessageSucces() {
+            const messageDiv = document.createElement('div');
+            messageDiv.id = 'success-message';
+            messageDiv.className = 'fixed top-4 right-4 z-50';
+            messageDiv.innerHTML = `
+                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative shadow-lg flex items-center" role="alert">
+                    <span class="block sm:inline mr-2">
+                        <i class="fas fa-check-circle text-green-500"></i> Annonce créée avec succès !
+                    </span>
+                    <button onclick="document.getElementById('success-message').remove()" class="absolute top-0 bottom-0 right-0 px-4 py-3">
+                        <i class="fas fa-times text-green-500"></i>
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                const msg = document.getElementById('success-message');
+                if (msg) msg.remove();
+            }, 5000);
+        }
+        
+        async function publierAnnonce() {
+            try {
+                const etape1Data = JSON.parse(localStorage.getItem('etape1Data'));
+                const etape2Data = JSON.parse(localStorage.getItem('etape2Data'));
+                const matchingIA = document.querySelector('input[type="checkbox"]:checked').checked;
+                const anonyme = document.querySelectorAll('input[type="checkbox"]')[1].checked;
+
+                if (!etape1Data || !etape2Data) {
+                    throw new Error('Données manquantes !');
+                }
+
+                const response = await fetch('/recruteur/publier_annonce/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCSRFToken()
+                    },
+                    body: JSON.stringify({
+                        ...etape1Data,
+                        ...etape2Data,
+                        matching_ia: matchingIA,
+                        anonyme: anonyme
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    localStorage.removeItem('etape1Data');
+                    localStorage.removeItem('etape2Data');
+                    afficherMessageSucces();
+                    setTimeout(() => {
+                        window.location.href = "/recruteur/dashboardr/";
+                    }, 1500);
+                } else {
+                    throw new Error(data.message || 'Erreur serveur');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert(`Erreur: ${error.message}`);
+            }
+        }
+
+        function getCSRFToken() {
+            return document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+        }
+
+        document.addEventListener('DOMContentLoaded', chargerDonnees);
+    </script>
+    <style>
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 34px;
+            height: 20px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 12px;
+            width: 12px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #3b82f6; }
+        input:checked + .slider:before { transform: translateX(14px); }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <div class="max-w-2xl mx-auto p-4">
+        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+            <h1 class="text-lg font-semibold mb-2">Vérifiez votre annonce</h1>
+            <p class="text-sm text-gray-600 mb-4">Vérifiez les informations avant publication</p>
+
+            <div class="mb-4">
+                <h2 class="font-medium text-sm mb-2">Étape 1 - Informations de base</h2>
+                <div class="grid grid-cols-2 gap-2 text-sm">
+                    <div><span class="font-medium">Titre:</span> <span id="titre-poste" class="text-gray-700"></span></div>
+                    <div><span class="font-medium">Expérience:</span> <span id="experience" class="text-gray-700"></span></div>
+                    <div><span class="font-medium">Score expérience:</span> <span id="experience-score" class="text-gray-700"></span>/100</div>
+                    <div><span class="font-medium">Métier:</span> <span id="metier" class="text-gray-700"></span></div>
+                    <div><span class="font-medium">Niveau poste:</span> <span id="niveau-poste" class="text-gray-700"></span></div>
+                    <div><span class="font-medium">Lieu:</span> <span id="lieu" class="text-gray-700"></span></div>
+                    <div><span class="font-medium">Études:</span> <span id="niveau-etude" class="text-gray-700"></span></div>
+                    <div><span class="font-medium">Score études:</span> <span id="niveau-etude-score" class="text-gray-700"></span>/100</div>
+                    <div><span class="font-medium">Type travail:</span> <span id="type-lieu" class="text-gray-700"></span></div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h2 class="font-medium text-sm mb-2">Étape 2 - Détails du poste</h2>
+                <div class="grid grid-cols-2 gap-2 text-sm mb-2">
+                    <div><span class="font-medium">Contrat:</span> <span id="type-contrat" class="text-gray-700"></span></div>
+                    <div><span class="font-medium">Postes:</span> <span id="nombre-postes" class="text-gray-700"></span></div>
+                    <div><span class="font-medium">Permis requis:</span> <span id="permis-requis" class="text-gray-700"></span></div>
+                    <div><span class="font-medium">Lieu travail:</span> <span id="lieu-travail" class="text-gray-700"></span></div>
+                    <div><span class="font-medium">Langue requise:</span> <span id="langue-requise" class="text-gray-700"></span></div>
+                </div>
+                <div class="text-sm">
+                    <p class="font-medium mb-1">Description:</p>
+                    <div id="description-poste" class="text-gray-700 text-xs p-2 bg-gray-50 rounded border border-gray-200 max-h-32 overflow-y-auto"></div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h2 class="font-medium text-sm mb-2">Options</h2>
+                <div class="flex items-center mb-2 text-sm">
+                    <i class="fas fa-magic text-blue-500 mr-2 text-xs"></i>
+                    <span class="mr-2">Matching IA</span>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="flex items-center text-sm">
+                    <i class="fas fa-user-secret text-blue-500 mr-2 text-xs"></i>
+                    <span class="mr-2">Anonyme</span>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center pt-3 border-t border-gray-200">
+                <button onclick="retourEtape2()" class="text-blue-500 text-sm hover:text-blue-700">
+                    <i class="fas fa-arrow-left mr-1"></i> Précédent
+                </button>
+                <div>
+                    <button onclick="publierAnnonce()" class="bg-blue-500 text-white px-3 py-1.5 rounded text-sm hover:bg-blue-600">
+                        <i class="fas fa-check mr-1"></i> Publier
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

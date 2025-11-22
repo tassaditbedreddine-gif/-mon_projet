@@ -1,0 +1,362 @@
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créer une annonce d'emploi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script>
+        function selectWorkType(type) {
+            document.getElementById(type).checked = true;
+            updateButtonStyles();
+            clearError('type-lieu-error');
+        }
+
+        function updateButtonStyles() {
+            const types = ['sur-site', 'hybride', 'a-distance'];
+            types.forEach(type => {
+                const btn = document.querySelector(`button[onclick*="${type}"]`);
+                const radio = document.getElementById(type);
+                if (radio.checked) {
+                    btn.classList.add('border-blue-600', 'bg-blue-100', 'text-blue-700');
+                    btn.classList.remove('border-gray-300', 'bg-white', 'text-gray-700');
+                } else {
+                    btn.classList.add('border-gray-300', 'bg-white', 'text-gray-700');
+                    btn.classList.remove('border-blue-600', 'bg-blue-100', 'text-blue-700');
+                }
+            });
+        }
+
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            const errorDiv = document.getElementById(`${elementId}-error`);
+            
+            if (errorDiv) {
+                errorDiv.textContent = message;
+                errorDiv.classList.remove('hidden');
+            } else {
+                const errorElement = document.createElement('div');
+                errorElement.id = `${elementId}-error`;
+                errorElement.className = 'text-red-500 text-xs mt-1';
+                errorElement.textContent = message;
+                
+                if (element) {
+                    element.classList.add('border-red-500');
+                    element.parentNode.insertBefore(errorElement, element.nextSibling);
+                }
+            }
+        }
+
+        function clearError(elementId) {
+            const errorElement = document.getElementById(elementId);
+            if (errorElement) {
+                errorElement.classList.add('hidden');
+                const inputElement = document.getElementById(elementId.replace('-error', ''));
+                if (inputElement) {
+                    inputElement.classList.remove('border-red-500');
+                }
+            }
+        }
+
+        function updateScore(elementId, scoreId) {
+            const select = document.getElementById(elementId);
+            const scoreInput = document.getElementById(scoreId);
+            if (select.value && select.value !== '') {
+                scoreInput.disabled = false;
+                scoreInput.classList.remove('bg-gray-100');
+                scoreInput.classList.add('bg-white');
+            } else {
+                scoreInput.disabled = true;
+                scoreInput.value = '';
+                scoreInput.classList.remove('bg-white');
+                scoreInput.classList.add('bg-gray-100');
+            }
+        }
+
+        function validerFormulaire() {
+            let isValid = true;
+            const requiredFields = [
+                {id: 'titre', message: "Veuillez saisir un titre pour le poste"},
+                {id: 'metier', value: "Métier du profil recherché", message: "Veuillez sélectionner un métier"},
+                {id: 'lieu', value: "", message: "Veuillez sélectionner un lieu"},
+                {name: "type-lieu", message: "Veuillez sélectionner un type de travail"},
+                {id: 'experience', value: "Sélectionnez votre éxperience", message: "Veuillez sélectionner une expérience"},
+                {id: 'niveau-poste', value: "Niveau du poste", message: "Veuillez sélectionner un niveau de poste"},
+                {id: 'niveau-etude', value: "Niveau d'étude", message: "Veuillez sélectionner un niveau d'étude"}
+            ];
+
+            // Clear all errors first
+            requiredFields.forEach(field => {
+                if (field.id) {
+                    clearError(`${field.id}-error`);
+                    const element = document.getElementById(field.id);
+                    if (element) element.classList.remove('border-red-500');
+                } else if (field.name) {
+                    clearError(`${field.name}-error`);
+                }
+            });
+
+            for (const field of requiredFields) {
+                const element = field.id ? document.getElementById(field.id) : 
+                                document.querySelector(`input[name="${field.name}"]:checked`);
+                
+                if (!element || (field.value && element.value === field.value)) {
+                    const errorId = field.id ? `${field.id}-error` : `${field.name}-error`;
+                    showError(field.id || field.name, field.message);
+                    isValid = false;
+                }
+            }
+            return isValid;
+        }
+
+        function continuer() {
+            if (validerFormulaire()) {
+                const formData = {
+                    titre: document.getElementById('titre').value,
+                    metier: document.getElementById('metier').value,
+                    lieu: document.getElementById('lieu').value,
+                    typeLieu: document.querySelector('input[name="type-lieu"]:checked').value,
+                    experience: document.getElementById('experience').value,
+                    experienceScore: document.getElementById('experience-score').value,
+                    niveauPoste: document.getElementById('niveau-poste').value,
+                    niveauEtude: document.getElementById('niveau-etude').value,
+                    niveauEtudeScore: document.getElementById('niveau-etude-score').value
+                };
+                localStorage.setItem('etape1Data', JSON.stringify(formData));
+                window.location.href = "/recruteur/postee/";
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateButtonStyles();
+            const savedData = localStorage.getItem('etape1Data');
+            if (savedData) {
+                const formData = JSON.parse(savedData);
+                for (const key in formData) {
+                    const element = document.getElementById(key);
+                    if (element) element.value = formData[key];
+                }
+                document.getElementById(formData.typeLieu).checked = true;
+                updateButtonStyles();
+            }
+
+            // Add event listeners to clear errors when user starts typing/selecting
+            document.getElementById('titre').addEventListener('input', () => clearError('titre-error'));
+            document.getElementById('metier').addEventListener('change', () => clearError('metier-error'));
+            document.getElementById('lieu').addEventListener('change', () => clearError('lieu-error'));
+            document.getElementById('experience').addEventListener('change', () => {
+                clearError('experience-error');
+                updateScore('experience', 'experience-score');
+            });
+            document.getElementById('niveau-poste').addEventListener('change', () => clearError('niveau-poste-error'));
+            document.getElementById('niveau-etude').addEventListener('change', () => {
+                clearError('niveau-etude-error');
+                updateScore('niveau-etude', 'niveau-etude-score');
+            });
+            
+            // Initialize score inputs state
+            updateScore('experience', 'experience-score');
+            updateScore('niveau-etude', 'niveau-etude-score');
+        });
+    </script>
+    <style>
+        .progress-bar { height: 4px; background-color: #e5e7eb; border-radius: 2px; overflow: hidden; }
+        .progress { height: 100%; background-color: #3b82f6; width: 33%; transition: width 0.3s ease; }
+        select:invalid, select option:first-child { color: #9ca3af; }
+        select option:not(:first-child) { color: #111827; }
+        .compact-input { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .score-input { width: 60px; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="max-w-2xl mx-auto px-4 py-6">
+        <!-- Header compact -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-1">
+                <h1 class="text-xl font-bold text-gray-800">Créer une annonce d'emploi</h1>
+                <span class="text-xs font-medium text-gray-500">Étape 1/3</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+        
+        <!-- Carte plus compacte -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+            <div class="px-5 py-3 border-b border-gray-200 bg-gray-50">
+                <h2 class="text-md font-semibold text-gray-800">Informations de base</h2>
+            </div>
+            
+            <div class="p-5">
+                <form class="space-y-4">
+                    <!-- Champs compacts -->
+                    <div>
+                        <label for="titre" class="block text-xs font-medium text-gray-700 mb-1">Titre du poste *</label>
+                        <input type="text" id="titre" placeholder="ex: Comptable Junior" 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-200 focus:border-blue-500 text-sm">
+                        <div id="titre-error" class="hidden text-red-500 text-xs mt-1"></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="metier" class="block text-xs font-medium text-gray-700 mb-1">Métier *</label>
+                            <select id="metier" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-200 focus:border-blue-500 text-sm">
+                                <option>Métier du profil recherché</option>
+                                <option value="vente">Vente,Télévente,Assistant</option>
+                                <option value="commercial">Commercial, Service client</option>
+                                <option value="responsable_commercial">Responsable Commercial</option>
+                                <option value="creation">Création,Design</option>
+                                <option value="marketing">Marketing,Communication</option>
+                                <option value="journalisme">Journalisme,média,traduction</option>
+                                <option value="informatique">Informatique,Systèmes d'information</option>
+                                <option value="réseaux">Réseaux,Télécommunication</option>
+                                <option value="Architecture">Architecture, métiers BTP</option>
+                                <option value="Logistique">Logistique ,achat,stock,transport</option>
+                                <option value="Production">Production,industrie</option>
+                                <option value="Maintenance">Maintenance,entretien</option>
+                                <option value="Sécurité">Sécurité</option>
+                                <option value="santé">Santé,médical,pharmacie</option>
+                                <option value="agriculture">Métiers de l'agriculture</option>
+                                <option value="tourisme">Tourisme,restauration</option>
+                                <option value="administration">Administration</option>
+                                <option value="Assistant">Assistant,secrétariat</option>
+                                <option value="Finance">Comptabilité, finance</option>
+                                <option value="banque">Métiers banque, assurances</option>
+                                <option value="juridique"> Juridique,fiscal</option>
+                                <option value="Education">Education,enseignement</option>
+                            </select>
+                            <div id="metier-error" class="hidden text-red-500 text-xs mt-1"></div>
+                        </div>
+                        
+                        <div>
+                            <label for="lieu" class="block text-xs font-medium text-gray-700 mb-1">Lieu *</label>
+                            <select id="lieu" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-200 focus:border-blue-500 text-sm">
+                                <option value="">Sélectionnez une wilaya</option>
+                                <option value="Adrar">Adrar</option>
+                                <option value="Chlef">Chlef</option>
+                                <option value="Laghouat">Laghouat</option>
+                                <option value="Oum El Bouaghi">Oum El Bouaghi</option>
+                                <option value="Batna">Batna</option>
+                                <option value="Batna">Media</option>
+                                <option value="Béjaïa">Béjaïa</option>
+                                <option value="Biskra">Biskra</option>
+                                <option value="Blida">Blida</option>
+                                <option value="Bouira">Bouira</option>
+                                <option value="Tamanrasset">Tamanrasset</option>
+                                <option value="Alger">Alger</option>
+                                <option value="Oran">Oran</option>
+                                <option value="Constantine">Constantine</option>
+                                <option value="Annaba">Annaba</option>
+                            </select>
+                            <div id="lieu-error" class="hidden text-red-500 text-xs mt-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- Type de travail compact -->
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Type de travail *</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="selectWorkType('sur-site')"
+                                    class="py-2 px-2 border rounded-md text-xs font-medium focus:outline-none">
+                                <i class="fas fa-building text-xs mr-1"></i> Sur Site
+                            </button>
+                            <button type="button" onclick="selectWorkType('hybride')"
+                                    class="py-2 px-2 border rounded-md text-xs font-medium focus:outline-none">
+                                <i class="fas fa-random text-xs mr-1"></i> Hybride
+                            </button>
+                            <button type="button" onclick="selectWorkType('a-distance')"
+                                    class="py-2 px-2 border rounded-md text-xs font-medium focus:outline-none">
+                                <i class="fas fa-laptop-house text-xs mr-1"></i> Distant
+                            </button>
+                        </div>
+                        <div class="hidden">
+                            <input type="radio" id="sur-site" name="type-lieu" value="sur-site">
+                            <input type="radio" id="hybride" name="type-lieu" value="hybride">
+                            <input type="radio" id="a-distance" name="type-lieu" value="a-distance">
+                        </div>
+                        <div id="type-lieu-error" class="hidden text-red-500 text-xs mt-1"></div>
+                    </div>
+
+                    <!-- Groupe de sélecteurs compacts avec scores -->
+                    <div class="space-y-4">
+                        <!-- Expérience avec score -->
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="col-span-2">
+                                <label for="experience" class="block text-xs font-medium text-gray-700 mb-1">Expérience *</label>
+                                <select id="experience" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm">
+                                    <option>Sélectionnez votre éxperience</option>
+                                    <option value="a">moins d'un an</option>
+                                    <option value="b">1 à 2 ans</option>
+                                    <option value="c">3 à 5 ans </option>
+                                    <option value="d">6 à 10 ans </option>
+                                    <option value="e">plus de 10 ans</option>
+                                </select>
+                                <div id="experience-error" class="hidden text-red-500 text-xs mt-1"></div>
+                            </div>
+                            <div>
+                                <label for="experience-score" class="block text-xs font-medium text-gray-700 mb-1">Score (0-100)</label>
+                                <input type="number" id="experience-score" min="0" max="100" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-gray-100 score-input" disabled>
+                            </div>
+                        </div>
+
+                        <!-- Niveau du poste -->
+                        <div>
+                            <label for="niveau-poste" class="block text-xs font-medium text-gray-700 mb-1">Niveau *</label>
+                            <select id="niveau-poste" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm">
+                                <option>Niveau du poste</option>
+                                <option value="1">Débutant/junior</option>
+                                <option value="2">Responsable d'équipe</option>
+                                <option value="3">Cadre dirigeant</option>
+                                <option value="4">Stagiaire,Etudiant</option>
+                                <option value="5">Manager</option>
+                                <option value="6">Exprimenté</option>
+                            </select>
+                            <div id="niveau-poste-error" class="hidden text-red-500 text-xs mt-1"></div>
+                        </div>
+
+                        <!-- Niveau d'étude avec score -->
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="col-span-2">
+                                <label for="niveau-etude" class="block text-xs font-medium text-gray-700 mb-1">Études *</label>
+                                <select id="niveau-etude" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm">
+                                    <option>Niveau d'étude</option>
+                                    <option value="s">Niveau secondaire</option>
+                                    <option value="t">Niveau terminal</option>
+                                    <option value="l">Licence (Lmd) ,Bac+3</option>
+                                    <option value="m1">Master  ,Bac+4</option>
+                                    <option value="m2">Master 2 ,Bac+5</option>
+                                    <option value="d">Doctorat ,Bac+6</option>
+                                    <option value="n">Non diplômé</option>
+                                    <option value="u">Universitaire sans diplôme</option>
+                                </select>
+                                <div id="niveau-etude-error" class="hidden text-red-500 text-xs mt-1"></div>
+                            </div>
+                            <div>
+                                <label for="niveau-etude-score" class="block text-xs font-medium text-gray-700 mb-1">Score (0-100)</label>
+                                <input type="number" id="niveau-etude-score" min="0" max="100" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-gray-100 score-input" disabled>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Boutons compacts -->
+                    <div class="flex justify-between pt-3 border-t border-gray-200">
+                        <a href="{% url 'recruteur:dashboardr' %}" class="px-4 py-1.5 border rounded-md text-sm font-medium">
+                            Annuler
+                        </a>
+                        <button type="button" onclick="continuer()" 
+                                class="px-4 py-1.5 bg-blue-600 rounded-md text-sm font-medium text-white">
+                            Continuer <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="mt-3 text-center">
+            <a href="#" class="text-xs text-gray-500 hover:text-gray-700">Créer plus tard</a>
+        </div>
+    </div>
+</body>
+</html>
